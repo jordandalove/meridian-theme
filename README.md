@@ -16,6 +16,10 @@
   <img src="https://img.shields.io/badge/License-Single%20%2F%20Unlimited-C8A96E?style=flat-square" alt="License" />
 </p>
 
+<p align="center">
+  <a href="https://meridian-theme.vercel.app/"><strong>→ Live Demo</strong></a>
+</p>
+
 ---
 
 ## What's included
