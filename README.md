@@ -22,6 +22,8 @@
 
 ---
 
+> **CMS integrations:** Meridian works with any data source. See [INTEGRATIONS.md](./INTEGRATIONS.md) for step-by-step setup guides for WordPress, Contentful, Sanity, Notion, and local Markdown.
+
 ## What's included
 
 9 production-ready sections, each a clean self-contained Astro component:
