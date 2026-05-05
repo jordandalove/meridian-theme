@@ -5,6 +5,11 @@ const navLinks = [
   { label: 'FAQ',      href: '#faq'      },
   { label: 'Blog',     href: '#'         },
 ] as const;
+
+const isDemo = import.meta.env.PUBLIC_IS_DEMO === 'true';
+const gumroadUrl = import.meta.env.PUBLIC_GUMROAD_URL || 'https://gumroad.com';
+const ctaHref = isDemo ? gumroadUrl : '#pricing';
+const ctaAttrs = isDemo ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---
 
 <header class="navbar" id="navbar">
@@ -27,7 +32,7 @@ const navLinks = [
     </nav>
 
     <!-- Desktop CTA -->
-    <a href="#pricing" class="btn btn--accent btn--sm navbar__cta">
+    <a href={ctaHref} class="btn btn--accent btn--sm navbar__cta" {...ctaAttrs}>
       Get Started
     </a>
 
@@ -53,7 +58,7 @@ const navLinks = [
         <a href={link.href} class="navbar__mobile-link">{link.label}</a>
       ))}
     </nav>
-    <a href="#pricing" class="btn btn--accent navbar__mobile-cta">Get Started</a>
+    <a href={ctaHref} class="btn btn--accent navbar__mobile-cta" {...ctaAttrs}>Get Started</a>
   </div>
 </header>
 

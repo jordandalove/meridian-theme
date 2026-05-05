@@ -1,5 +1,7 @@
 ---
 // Hero — the first impression. Make it count.
+const isDemo = import.meta.env.PUBLIC_IS_DEMO === 'true';
+const gumroadUrl = import.meta.env.PUBLIC_GUMROAD_URL || 'https://gumroad.com';
 ---
 
 <section class="hero" aria-label="Hero">
@@ -29,15 +31,21 @@
 
       <!-- CTAs -->
       <div class="hero__actions fade-in delay-3">
-        <a href="#pricing" class="btn btn--accent btn--lg">
-          Buy Now — $59
+        <a
+          href={isDemo ? gumroadUrl : '#pricing'}
+          class="btn btn--accent btn--lg"
+          {...(isDemo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {isDemo ? 'Buy on Gumroad — $49' : 'Buy Now — $59'}
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </a>
-        <a href="#features" class="btn btn--ghost btn--lg">
-          View Demo
-        </a>
+        {!isDemo && (
+          <a href="#features" class="btn btn--ghost btn--lg">
+            View Demo
+          </a>
+        )}
       </div>
 
       <!-- Social proof row -->

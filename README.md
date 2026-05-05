@@ -154,6 +154,29 @@ export default defineConfig({
 
 ---
 
+## Demo deployment
+
+Meridian includes a **demo mode** for hosting a live preview — e.g. on Vercel — that routes all purchase CTAs directly to your Gumroad page instead of the in-page pricing section.
+
+Set the following environment variables in your Vercel project settings:
+
+| Variable | Value | Required |
+|---|---|---|
+| `PUBLIC_IS_DEMO` | `true` | Yes — enables demo mode |
+| `PUBLIC_GUMROAD_URL` | Your Gumroad product URL | Yes — where CTAs point |
+
+**What changes in demo mode (`PUBLIC_IS_DEMO=true`):**
+- The **"View Demo"** secondary button in the Hero is hidden (you're already on the demo)
+- The Hero primary CTA changes from **"Buy Now — $59"** to **"Buy on Gumroad — $49"** and links directly to `PUBLIC_GUMROAD_URL`
+- The **"Get Started"** button in the Navbar (desktop and mobile) links directly to `PUBLIC_GUMROAD_URL`
+- All Gumroad links open in a new tab with `rel="noopener noreferrer"`
+
+**What stays the same:** all in-page anchor links (`#features`, `#pricing`, `#faq`, etc.) are unaffected. The full page renders normally — only the purchase CTAs change destination.
+
+When `PUBLIC_IS_DEMO` is unset or set to anything other than `"true"`, the theme renders exactly as a buyer would receive it, with no changes.
+
+---
+
 ## Deployment
 
 ### Vercel
