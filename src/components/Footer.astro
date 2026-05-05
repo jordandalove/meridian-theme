@@ -1,0 +1,274 @@
+---
+const footerLinks = {
+  Product: [
+    { label: 'Features',   href: '#features'    },
+    { label: 'Pricing',    href: '#pricing'     },
+    { label: 'FAQ',        href: '#faq'         },
+    { label: 'Changelog',  href: '#'            },
+  ],
+  Resources: [
+    { label: 'Documentation', href: '#'         },
+    { label: 'Blog',          href: '#'         },
+    { label: 'Astro Docs',    href: 'https://docs.astro.build', external: true },
+    { label: 'Tailwind Docs', href: 'https://tailwindcss.com/docs', external: true },
+  ],
+  Legal: [
+    { label: 'License',        href: '#'        },
+    { label: 'Privacy Policy', href: '#'        },
+    { label: 'Terms of Use',   href: '#'        },
+    { label: 'Refund Policy',  href: '#'        },
+  ],
+  Social: [
+    { label: 'Twitter / X',  href: 'https://twitter.com',  external: true },
+    { label: 'GitHub',       href: 'https://github.com',   external: true },
+    { label: 'Gumroad',      href: 'https://gumroad.com',  external: true },
+    { label: 'ProductHunt',  href: 'https://producthunt.com', external: true },
+  ],
+} as const;
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="footer" role="contentinfo">
+  <div class="container">
+
+    <!-- Top row: brand + columns -->
+    <div class="footer__top">
+
+      <!-- Brand column -->
+      <div class="footer__brand">
+        <a href="/" class="footer__logo" aria-label="Meridian home">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
+            <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Meridian
+        </a>
+        <p class="footer__tagline">
+          The premium Astro + TailwindCSS v4 theme<br />for founders who ship.
+        </p>
+        <a href="#pricing" class="btn btn--accent btn--sm footer__mini-cta">
+          Buy Now — $59
+        </a>
+      </div>
+
+      <!-- Link columns -->
+      {Object.entries(footerLinks).map(([category, links]) => (
+        <nav class="footer__col" aria-label={`${category} links`}>
+          <h3 class="footer__col-heading">{category}</h3>
+          <ul role="list">
+            {links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="footer__link"
+                  {...('external' in link && link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  {link.label}
+                  {'external' in link && link.external && (
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-label="opens in new tab">
+                      <path d="M2 8L8 2M4.5 2H8v3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
+    </div>
+
+    <!-- Divider -->
+    <div class="divider footer__divider"></div>
+
+    <!-- Bottom bar -->
+    <div class="footer__bottom">
+      <p class="footer__copyright">
+        © {currentYear} Meridian Theme. Built with
+        <a href="https://astro.build" target="_blank" rel="noopener noreferrer" class="footer__built-link">Astro</a>.
+      </p>
+      <div class="footer__badges">
+        <span class="footer__badge">Astro v6</span>
+        <span class="footer__badge">TailwindCSS v4</span>
+        <span class="footer__badge footer__badge--accent">v1.0.0</span>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding-top: 4.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* ── Top grid ───────────────────────────────────────── */
+  .footer__top {
+    display: grid;
+    grid-template-columns: 260px repeat(4, 1fr);
+    gap: 2.5rem;
+    margin-bottom: 3.5rem;
+    align-items: start;
+  }
+
+  /* ── Brand column ───────────────────────────────────── */
+  .footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--color-accent);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    transition: opacity 0.2s ease;
+    width: fit-content;
+  }
+
+  .footer__logo:hover {
+    opacity: 0.8;
+  }
+
+  .footer__tagline {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .footer__mini-cta {
+    width: fit-content;
+  }
+
+  /* ── Link columns ───────────────────────────────────── */
+  .footer__col-heading {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    margin-bottom: 1.125rem;
+  }
+
+  .footer__col ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+    line-height: 1.4;
+  }
+
+  .footer__link:hover {
+    color: var(--color-text);
+  }
+
+  .footer__link svg {
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  /* ── Divider ────────────────────────────────────────── */
+  .footer__divider {
+    margin-bottom: 1.75rem;
+  }
+
+  /* ── Bottom bar ─────────────────────────────────────── */
+  .footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .footer__copyright {
+    font-size: 0.8125rem;
+    color: var(--color-muted-soft);
+    margin: 0;
+  }
+
+  .footer__built-link {
+    color: var(--color-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.2s ease;
+  }
+
+  .footer__built-link:hover {
+    color: var(--color-text);
+  }
+
+  .footer__badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .footer__badge {
+    padding: 0.25rem 0.625rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  .footer__badge--accent {
+    border-color: rgba(200, 169, 110, 0.30);
+    color: var(--color-accent);
+    background-color: rgba(200, 169, 110, 0.08);
+  }
+
+  /* ── Responsive ─────────────────────────────────────── */
+  @media (max-width: 1100px) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .footer__top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

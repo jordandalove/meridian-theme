@@ -1,0 +1,308 @@
+---
+interface PricingTier {
+  name: string;
+  price: string;
+  description: string;
+  features: string[];
+  cta: string;
+  href: string;
+  featured: boolean;
+  badge?: string;
+}
+
+const tiers: PricingTier[] = [
+  {
+    name: 'Starter',
+    price: '$49',
+    description: 'Everything you need to launch a single product or service.',
+    features: [
+      'Single site license',
+      'All 9 landing page sections',
+      'Astro v6 + TailwindCSS v4',
+      'Lifetime updates',
+      'MIT license for personal use',
+      'Community support via GitHub',
+    ],
+    cta: 'Buy on Gumroad',
+    href: 'https://gumroad.com',
+    featured: false,
+  },
+  {
+    name: 'Pro',
+    price: '$79',
+    description: 'For agencies and founders shipping multiple projects.',
+    features: [
+      'Unlimited site license',
+      'All 9 landing page sections',
+      'Astro v6 + TailwindCSS v4',
+      'Lifetime updates',
+      'Priority email support',
+      'Future templates included',
+      'Commercial use allowed',
+    ],
+    cta: 'Buy on Gumroad',
+    href: 'https://gumroad.com',
+    featured: true,
+    badge: 'Most Popular',
+  },
+];
+---
+
+<section class="section pricing" id="pricing">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="pricing__header fade-in">
+      <span class="section__eyebrow">Pricing</span>
+      <h2 class="section__heading">Simple pricing. No surprises.</h2>
+      <p class="section__subheading">
+        A one-time payment gets you the full theme plus lifetime updates. No
+        subscriptions, no seat limits on the tier that matters to you.
+      </p>
+    </div>
+
+    <!-- Cards -->
+    <div class="pricing__grid">
+      {tiers.map((tier, i) => (
+        <div class={`pricing-card fade-in delay-${i + 1} ${tier.featured ? 'pricing-card--featured' : ''}`}>
+
+          {tier.badge && (
+            <div class="pricing-card__badge" aria-label="Most popular tier">
+              {tier.badge}
+            </div>
+          )}
+
+          <div class="pricing-card__header">
+            <h3 class="pricing-card__name">{tier.name}</h3>
+            <div class="pricing-card__price">
+              <span class="pricing-card__amount">{tier.price}</span>
+              <span class="pricing-card__period">one-time</span>
+            </div>
+            <p class="pricing-card__desc">{tier.description}</p>
+          </div>
+
+          <ul class="pricing-card__features" role="list" aria-label={`${tier.name} features`}>
+            {tier.features.map((feature) => (
+              <li class="pricing-card__feature">
+                <svg class="pricing-card__check" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.25" opacity="0.35"/>
+                  <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                {feature}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={tier.href}
+            class={`btn btn--lg pricing-card__cta ${tier.featured ? 'btn--accent' : 'btn--ghost'}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${tier.cta} — ${tier.name} plan at ${tier.price}`}
+          >
+            {tier.cta}
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+
+        </div>
+      ))}
+    </div>
+
+    <!-- Guarantee note -->
+    <p class="pricing__guarantee fade-in">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 2l1.5 1.5H12v2.5l1.5 1.5L12 9v2.5H9.5L8 13l-1.5-1.5H4V9L2.5 7.5 4 6V3.5h2.5L8 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M5.5 7.5l1.5 1.5 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      30-day money-back guarantee. If it doesn't work for you, just email for a full refund.
+    </p>
+
+  </div>
+</section>
+
+<style>
+  .pricing {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .pricing__header {
+    max-width: 580px;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── Grid ───────────────────────────────────────────── */
+  .pricing__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    max-width: 860px;
+    padding-top: 1rem; /* prevent badge overflow clipping */
+  }
+
+  /* ── Card base ──────────────────────────────────────── */
+  .pricing-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2.25rem 2rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pricing-card:hover {
+    transform: translateY(-4px);
+  }
+
+  /* ── Featured card — animated border glow ───────────── */
+  .pricing-card--featured {
+    border-color: rgba(200, 169, 110, 0.45);
+    background-color: var(--color-surface);
+    animation: cardGlow 3.5s ease-in-out infinite;
+  }
+
+  @keyframes cardGlow {
+    0%, 100% {
+      box-shadow:
+        0 0 0 1px rgba(200, 169, 110, 0.20),
+        0 0 30px rgba(200, 169, 110, 0.07);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px rgba(200, 169, 110, 0.45),
+        0 0 55px rgba(200, 169, 110, 0.15),
+        0 0 90px rgba(200, 169, 110, 0.05);
+    }
+  }
+
+  /* ── Badge ──────────────────────────────────────────── */
+  .pricing-card__badge {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.3rem 0.875rem;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
+    color: #0F0F0F;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* ── Card header ────────────────────────────────────── */
+  .pricing-card__header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .pricing-card__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.875rem;
+  }
+
+  .pricing-card__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .pricing-card__amount {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-text);
+  }
+
+  .pricing-card--featured .pricing-card__amount {
+    color: var(--color-accent);
+  }
+
+  .pricing-card__period {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .pricing-card__desc {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ── Feature list ───────────────────────────────────── */
+  .pricing-card__features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+  }
+
+  .pricing-card__feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    line-height: 1.5;
+  }
+
+  .pricing-card__check {
+    color: var(--color-accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── CTA ────────────────────────────────────────────── */
+  .pricing-card__cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  /* ── Guarantee ──────────────────────────────────────── */
+  .pricing__guarantee {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .pricing__guarantee svg {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  /* ── Responsive ─────────────────────────────────────── */
+  @media (max-width: 700px) {
+    .pricing__grid {
+      grid-template-columns: 1fr;
+      max-width: 440px;
+    }
+
+    .pricing-card {
+      padding: 2rem 1.5rem;
+    }
+  }
+</style>

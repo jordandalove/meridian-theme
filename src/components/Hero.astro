@@ -1,0 +1,501 @@
+---
+// Hero — the first impression. Make it count.
+---
+
+<section class="hero" aria-label="Hero">
+  <div class="container hero__container">
+
+    <!-- Text content -->
+    <div class="hero__content">
+
+      <!-- Eyebrow badge -->
+      <div class="hero__badge fade-in">
+        <span class="hero__badge-dot" aria-hidden="true"></span>
+        Astro v6 + TailwindCSS v4
+      </div>
+
+      <!-- Main headline -->
+      <h1 class="hero__headline fade-in delay-1">
+        Ship your SaaS<br />
+        landing page<br />
+        <em class="gradient-text">in an afternoon.</em>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="hero__sub fade-in delay-2">
+        Meridian is a premium Astro + TailwindCSS v4 theme built for founders
+        who value design. Zero bloat, full control.
+      </p>
+
+      <!-- CTAs -->
+      <div class="hero__actions fade-in delay-3">
+        <a href="#pricing" class="btn btn--accent btn--lg">
+          Buy Now — $59
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#features" class="btn btn--ghost btn--lg">
+          View Demo
+        </a>
+      </div>
+
+      <!-- Social proof row -->
+      <div class="hero__proof fade-in delay-4">
+        <div class="hero__stars" aria-label="5 out of 5 stars">
+          {Array.from({ length: 5 }).map(() => (
+            <svg class="hero__star" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1l1.854 3.756 4.146.603-3 2.924.708 4.131L8 10.25l-3.708 1.164.708-4.131L2 4.359l4.146-.603L8 1z"/>
+            </svg>
+          ))}
+        </div>
+        <span class="hero__proof-text">Trusted by <strong>200+ founders</strong></span>
+      </div>
+
+    </div>
+
+    <!-- Visual / Preview panel -->
+    <div class="hero__visual fade-in delay-2" aria-hidden="true">
+
+      <!-- Browser chrome -->
+      <div class="preview__chrome">
+        <div class="preview__dots">
+          <span class="preview__dot preview__dot--red"></span>
+          <span class="preview__dot preview__dot--yellow"></span>
+          <span class="preview__dot preview__dot--green"></span>
+        </div>
+        <div class="preview__urlbar">meridian-theme.com</div>
+      </div>
+
+      <!-- Preview body -->
+      <div class="preview__body">
+
+        <!-- Decorative grid overlay -->
+        <div class="preview__grid" aria-hidden="true"></div>
+
+        <!-- Glow blob -->
+        <div class="preview__glow" aria-hidden="true"></div>
+
+        <!-- Simulated page content -->
+        <div class="preview__page">
+          <!-- Fake navbar -->
+          <div class="fake-nav">
+            <div class="fake-logo"></div>
+            <div class="fake-nav-links">
+              <div class="fake-line fake-line--short"></div>
+              <div class="fake-line fake-line--short"></div>
+              <div class="fake-line fake-line--short"></div>
+            </div>
+            <div class="fake-btn"></div>
+          </div>
+
+          <!-- Fake hero content -->
+          <div class="fake-hero">
+            <div class="fake-line fake-line--badge"></div>
+            <div class="fake-line fake-line--h1-1"></div>
+            <div class="fake-line fake-line--h1-2"></div>
+            <div class="fake-line fake-line--body"></div>
+            <div class="fake-line fake-line--body fake-line--body-short"></div>
+            <div class="fake-ctas">
+              <div class="fake-btn-accent"></div>
+              <div class="fake-btn-ghost"></div>
+            </div>
+          </div>
+
+          <!-- Metric chips -->
+          <div class="preview__metrics">
+            <div class="metric-chip">
+              <span class="metric-value">↑ 94</span>
+              <span class="metric-label">Perf</span>
+            </div>
+            <div class="metric-chip metric-chip--accent">
+              <span class="metric-value">&lt; 4h</span>
+              <span class="metric-label">Deploy</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value">100</span>
+              <span class="metric-label">SEO</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom fade separator -->
+  <div class="hero__fade-bottom" aria-hidden="true"></div>
+</section>
+
+<style>
+  /* ── Layout ────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-top: 8rem;   /* clears the 72px fixed navbar with room */
+    padding-bottom: 6rem;
+    overflow: hidden;
+  }
+
+  /* Radial ambient glow behind everything */
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 600px;
+    background: radial-gradient(ellipse at center, rgba(200, 169, 110, 0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero__container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  /* ── Text side ─────────────────────────────────────── */
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Badge / eyebrow pill */
+  .hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.875rem;
+    background-color: rgba(200, 169, 110, 0.10);
+    border: 1px solid rgba(200, 169, 110, 0.25);
+    border-radius: 100px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 1.75rem;
+    width: fit-content;
+  }
+
+  .hero__badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    animation: pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1;   transform: scale(1);    }
+    50%       { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  /* Headline */
+  .hero__headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 5.5vw, 4.375rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+    margin-bottom: 1.75rem;
+  }
+
+  .hero__headline em {
+    font-style: italic;
+  }
+
+  /* Subheadline */
+  .hero__sub {
+    font-size: 1.125rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+    max-width: 460px;
+    margin-bottom: 2.25rem;
+  }
+
+  /* CTA row */
+  .hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.25rem;
+  }
+
+  /* Social proof */
+  .hero__proof {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .hero__stars {
+    display: flex;
+    gap: 2px;
+    color: var(--color-accent);
+  }
+
+  .hero__proof-text {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .hero__proof-text strong {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  /* ── Visual / Preview panel ────────────────────────── */
+  .hero__visual {
+    position: relative;
+  }
+
+  .preview__chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-bottom: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .preview__dots {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .preview__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .preview__dot--red    { background-color: #FF5F57; }
+  .preview__dot--yellow { background-color: #FFBD2E; }
+  .preview__dot--green  { background-color: #28C941; }
+
+  .preview__urlbar {
+    flex: 1;
+    padding: 0.3rem 0.75rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--color-muted-soft);
+    font-family: var(--font-sans);
+    text-align: center;
+  }
+
+  .preview__body {
+    position: relative;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    overflow: hidden;
+    padding: 1.5rem;
+    min-height: 320px;
+  }
+
+  /* Grid pattern */
+  .preview__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200, 169, 110, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 169, 110, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Accent glow */
+  .preview__glow {
+    position: absolute;
+    top: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 260px;
+    background: radial-gradient(ellipse at top, rgba(200, 169, 110, 0.16) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Simulated page content */
+  .preview__page {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  /* Fake navbar */
+  .fake-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: rgba(26, 26, 26, 0.9);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+  }
+
+  .fake-logo {
+    width: 60px;
+    height: 10px;
+    background: linear-gradient(90deg, var(--color-accent) 0%, rgba(200, 169, 110, 0.3) 100%);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .fake-nav-links {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .fake-line {
+    height: 8px;
+    background-color: var(--color-border);
+    border-radius: 3px;
+  }
+
+  .fake-line--short    { width: 28px; }
+  .fake-line--badge    { width: 80px; height: 16px; background-color: rgba(200, 169, 110, 0.15); border-radius: 100px; margin-bottom: 4px; }
+  .fake-line--h1-1     { width: 100%; height: 14px; background-color: var(--color-surface-2); margin-bottom: 3px; }
+  .fake-line--h1-2     { width: 75%;  height: 14px; background-color: var(--color-surface-2); margin-bottom: 8px; }
+  .fake-line--body     { width: 95%;  height: 8px;  }
+  .fake-line--body-short { width: 75%; }
+
+  .fake-btn {
+    width: 48px;
+    height: 20px;
+    background-color: var(--color-accent);
+    border-radius: 4px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .fake-hero {
+    padding: 0.5rem 0;
+  }
+
+  .fake-ctas {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .fake-btn-accent {
+    width: 80px;
+    height: 24px;
+    background-color: var(--color-accent);
+    border-radius: 4px;
+    opacity: 0.75;
+  }
+
+  .fake-btn-ghost {
+    width: 72px;
+    height: 24px;
+    background-color: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+  }
+
+  /* Metric chips */
+  .preview__metrics {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+
+  .metric-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0.875rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    gap: 1px;
+    flex: 1;
+    min-width: 64px;
+  }
+
+  .metric-chip--accent {
+    border-color: rgba(200, 169, 110, 0.35);
+    background-color: rgba(200, 169, 110, 0.08);
+  }
+
+  .metric-value {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+  }
+
+  .metric-chip--accent .metric-value {
+    color: var(--color-accent);
+  }
+
+  .metric-label {
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Bottom fade */
+  .hero__fade-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: linear-gradient(to bottom, transparent, var(--color-bg));
+    pointer-events: none;
+  }
+
+  /* ── Responsive ────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .hero__container {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .hero {
+      padding-top: 7rem;
+      padding-bottom: 4.5rem;
+      min-height: auto;
+    }
+
+    .hero__sub {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero__actions .btn {
+      justify-content: center;
+      width: 100%;
+    }
+  }
+</style>

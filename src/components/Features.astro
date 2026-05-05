@@ -1,0 +1,210 @@
+---
+interface Feature {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+const features: Feature[] = [
+  {
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <path d="M11 2L4 7v8l7 5 7-5V7l-7-5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M11 2v18M4 7l7 4 7-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    title: 'Astro v6 Ready',
+    description: 'Zero JS by default. Ships fast out of the box. Your lighthouse scores will make your users happy and Google love you.',
+  },
+  {
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <path d="M3 11c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M3 11c1.5-1 3.5-1.5 8-1.5s6.5.5 8 1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="11" cy="11" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M11 8.5V5M11 17v-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+    title: 'TailwindCSS v4',
+    description: 'Latest utility-first CSS with native cascade layers. CSS-first config, no more tailwind.config.js boilerplate.',
+  },
+  {
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <rect x="2" y="4" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+      <rect x="8" y="15" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M6 20h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="15" y="9" width="5" height="8" rx="1" stroke="currentColor" stroke-width="1.6"/>
+    </svg>`,
+    title: 'Fully Responsive',
+    description: 'Mobile-first. Looks great on every screen, every size. Every section has been tested and refined for handheld.',
+  },
+  {
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M11 7v4l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7 3.5C8.3 2.6 9.6 2 11 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+    </svg>`,
+    title: 'Easy to Customize',
+    description: 'CSS variables and clean component structure. Change the entire look of the site in under two minutes.',
+  },
+  {
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="9.5" cy="9.5" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M14.5 14.5L20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M7 9.5h5M9.5 7v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+    title: 'SEO Optimized',
+    description: 'Meta tags, OG images, canonical URLs, and an auto-generated sitemap. You\'re set up to rank from day one.',
+  },
+  {
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <path d="M11 2l1.5 4.5H17L13.5 9l1.5 4.5L11 11l-4 2.5 1.5-4.5L5 6.5h4.5L11 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M7 16l-3 3M15 16l3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+    title: 'One-Time Purchase',
+    description: 'Buy once. Use forever. No license fees, no annual subscription, no nonsense. Yours for life.',
+  },
+];
+---
+
+<section class="section features" id="features">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="features__header fade-in">
+      <span class="section__eyebrow">Features</span>
+      <h2 class="section__heading">
+        Everything you need.<br />Nothing you don't.
+      </h2>
+      <p class="section__subheading">
+        Built lean by design. Meridian gives you a professional foundation without the
+        plugin soup and config files that slow you down.
+      </p>
+    </div>
+
+    <!-- Grid -->
+    <div class="features__grid">
+      {features.map((feature, i) => (
+        <article class={`feature-card fade-in delay-${(i % 3) + 1}`}>
+          {/* set:html is safe here — icon SVGs are static strings defined above.
+              If you extend this to accept dynamic/user content, sanitize first. */}
+          <div class="feature-card__icon" set:html={feature.icon} />
+          <h3 class="feature-card__title">{feature.title}</h3>
+          <p class="feature-card__desc">{feature.description}</p>
+        </article>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .features {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .features__header {
+    max-width: 600px;
+    margin-bottom: 4rem;
+  }
+
+  /* ── Grid ───────────────────────────────────────────── */
+  .features__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  /* ── Cards ──────────────────────────────────────────── */
+  .feature-card {
+    position: relative;
+    padding: 2rem 1.875rem 2rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+    overflow: hidden;
+  }
+
+  /* Subtle corner accent glow on hover */
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(200, 169, 110, 0.3);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(200, 169, 110, 0.08);
+  }
+
+  .feature-card:hover::before {
+    opacity: 1;
+  }
+
+  /* Icon */
+  .feature-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background-color: rgba(200, 169, 110, 0.10);
+    border: 1px solid rgba(200, 169, 110, 0.20);
+    border-radius: var(--radius-md);
+    color: var(--color-accent);
+    margin-bottom: 1.25rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .feature-card:hover .feature-card__icon {
+    background-color: rgba(200, 169, 110, 0.16);
+    border-color: rgba(200, 169, 110, 0.35);
+  }
+
+  /* Title */
+  .feature-card__title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+    margin-bottom: 0.625rem;
+    line-height: 1.25;
+  }
+
+  /* Description */
+  .feature-card__desc {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ── Responsive ─────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .features__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .features__grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .feature-card {
+      padding: 1.625rem 1.5rem;
+    }
+  }
+</style>

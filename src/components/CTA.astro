@@ -1,0 +1,186 @@
+---
+// Final CTA — the last push before the footer.
+---
+
+<section class="cta-section" id="cta" aria-labelledby="cta-heading">
+
+  <!-- Decorative background elements -->
+  <div class="cta-section__bg" aria-hidden="true">
+    <div class="cta-section__glow cta-section__glow--left"></div>
+    <div class="cta-section__glow cta-section__glow--right"></div>
+    <div class="cta-section__grid"></div>
+  </div>
+
+  <div class="container cta-section__inner">
+
+    <!-- Eyebrow -->
+    <span class="cta-section__eyebrow fade-in">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M7 1.5l1.3 2.6 2.9.42-2.1 2.05.5 2.9L7 8.1 4.4 9.47l.5-2.9L2.8 4.52l2.9-.42L7 1.5z" fill="currentColor"/>
+      </svg>
+      Start shipping
+    </span>
+
+    <!-- Heading -->
+    <h2 class="cta-section__heading fade-in delay-1" id="cta-heading">
+      Ready to ship faster?
+    </h2>
+
+    <!-- Subtext -->
+    <p class="cta-section__sub fade-in delay-2">
+      Join hundreds of founders using Meridian to launch their SaaS.<br />
+      One purchase. Lifetime access. No lock-in.
+    </p>
+
+    <!-- CTA button -->
+    <div class="cta-section__actions fade-in delay-3">
+      <a href="#pricing" class="btn btn--accent btn--lg cta-section__btn">
+        Get Meridian Now
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Trust line -->
+    <p class="cta-section__trust fade-in delay-4">
+      30-day money-back guarantee &nbsp;·&nbsp; One-time payment &nbsp;·&nbsp; Lifetime updates
+    </p>
+
+  </div>
+
+</section>
+
+<style>
+  .cta-section {
+    position: relative;
+    padding-block: 7rem;
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  /* ── Background effects ─────────────────────────────── */
+  .cta-section__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cta-section__glow {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+  }
+
+  .cta-section__glow--left {
+    left: -10%;
+    background: radial-gradient(
+      ellipse 60% 80% at 20% 50%,
+      rgba(200, 169, 110, 0.07) 0%,
+      transparent 70%
+    );
+  }
+
+  .cta-section__glow--right {
+    right: -10%;
+    background: radial-gradient(
+      ellipse 60% 80% at 80% 50%,
+      rgba(200, 169, 110, 0.05) 0%,
+      transparent 70%
+    );
+  }
+
+  .cta-section__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200, 169, 110, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 169, 110, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, black 0%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  /* ── Content ────────────────────────────────────────── */
+  .cta-section__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cta-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3rem 0.75rem;
+    background-color: rgba(200, 169, 110, 0.10);
+    border: 1px solid rgba(200, 169, 110, 0.25);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 1.75rem;
+  }
+
+  .cta-section__heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+    margin-bottom: 1.25rem;
+    max-width: 640px;
+  }
+
+  .cta-section__sub {
+    font-size: 1.0625rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+    max-width: 440px;
+    margin-bottom: 2.5rem;
+  }
+
+  .cta-section__actions {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0;
+  }
+
+  .cta-section__btn {
+    min-width: 220px;
+    box-shadow: 0 0 40px rgba(200, 169, 110, 0.20);
+  }
+
+  .cta-section__btn:hover {
+    box-shadow: 0 0 60px rgba(200, 169, 110, 0.35);
+  }
+
+  .cta-section__trust {
+    margin-top: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-muted-soft);
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 600px) {
+    .cta-section {
+      padding-block: 4.5rem;
+    }
+
+    .cta-section__sub br {
+      display: none;
+    }
+
+    .cta-section__btn {
+      width: 100%;
+      max-width: 320px;
+    }
+  }
+</style>

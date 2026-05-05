@@ -1,0 +1,198 @@
+---
+const steps = [
+  {
+    number: '01',
+    title: 'Download',
+    description:
+      'Purchase on Gumroad, download the zip, and unzip into your project directory. Everything is ready to go.',
+    detail: 'npm install → done',
+  },
+  {
+    number: '02',
+    title: 'Customize',
+    description:
+      'Open global.css and edit the CSS variables. Swap your copy into each component. Adjust layouts as needed.',
+    detail: '~15 min to make it yours',
+  },
+  {
+    number: '03',
+    title: 'Deploy',
+    description:
+      'Push to Vercel or Netlify. Both have first-class Astro support. Your site is live and indexed in minutes.',
+    detail: 'git push → you\'re live',
+  },
+] as const;
+---
+
+<section class="section how-it-works" id="how-it-works">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="how-it-works__header fade-in">
+      <span class="section__eyebrow">How it works</span>
+      <h2 class="section__heading">
+        From download to deployed<br />in 3 steps.
+      </h2>
+      <p class="section__subheading">
+        No complicated setup. No build pipeline archaeology. Just a clean starting
+        point that respects your time.
+      </p>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps">
+      {steps.map((step, i) => (
+        <div class={`step fade-in delay-${i + 1}`}>
+          <!-- Number -->
+          <div class="step__number-wrap" aria-hidden="true">
+            <span class="step__number">{step.number}</span>
+            {i < steps.length - 1 && <div class="step__connector" aria-hidden="true" />}
+          </div>
+
+          <!-- Content -->
+          <div class="step__content">
+            <h3 class="step__title">{step.title}</h3>
+            <p class="step__desc">{step.description}</p>
+            <div class="step__code">
+              <span class="step__code-dot" aria-hidden="true" />
+              {step.detail}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .how-it-works {
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .how-it-works__header {
+    max-width: 600px;
+    margin-bottom: 4.5rem;
+  }
+
+  /* ── Steps grid ─────────────────────────────────────── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+
+  /* ── Individual step ────────────────────────────────── */
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-right: 3rem;
+  }
+
+  .step:last-child {
+    padding-right: 0;
+  }
+
+  /* ── Number + connector row ─────────────────────────── */
+  .step__number-wrap {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.625rem;
+  }
+
+  .step__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: rgba(200, 169, 110, 0.10);
+    border: 1.5px solid rgba(200, 169, 110, 0.35);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--color-accent);
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  /* Horizontal connector line */
+  .step__connector {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(200, 169, 110, 0.3) 0%,
+      rgba(200, 169, 110, 0.08) 100%
+    );
+    margin-left: 1rem;
+  }
+
+  /* ── Text content ───────────────────────────────────── */
+  .step__title {
+    font-family: var(--font-display);
+    font-size: 1.4375rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .step__desc {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Terminal-style code hint */
+  .step__code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.875rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    color: var(--color-accent);
+    font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
+    letter-spacing: 0.01em;
+  }
+
+  .step__code-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  /* ── Responsive ─────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .steps {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .step {
+      padding-right: 0;
+      padding-left: 0;
+    }
+
+    .step__number-wrap {
+      margin-bottom: 1.25rem;
+    }
+
+    /* Swap horizontal connector for vertical on mobile */
+    .step__connector {
+      display: none;
+    }
+  }
+</style>

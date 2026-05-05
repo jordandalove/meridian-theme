@@ -1,0 +1,195 @@
+---
+interface Testimonial {
+  quote: string;
+  name: string;
+  title: string;
+  initials: string;
+}
+
+const testimonials: Testimonial[] = [
+  {
+    quote:
+      "I've used a dozen landing page templates over the years. Meridian is the first one where I didn't feel like I needed to fight it. The design was already doing the right thing — I just had to add my content.",
+    name: 'Alex R.',
+    title: 'Founder, Loopify',
+    initials: 'AR',
+  },
+  {
+    quote:
+      'Launched my SaaS waitlist page in about three hours. The setup is painless, the code is clean, and it looks genuinely professional. Worth every dollar just to skip the "make it not look like a template" phase.',
+    name: 'Sam T.',
+    title: 'Indie Hacker & Developer',
+    initials: 'ST',
+  },
+  {
+    quote:
+      "My clients have started asking if I have a designer on the team. It's just Meridian. The typography alone makes everything look intentional. Highly recommend for anyone shipping landing pages at scale.",
+    name: 'Jordan M.',
+    title: 'Freelance Developer',
+    initials: 'JM',
+  },
+];
+---
+
+<section class="section testimonials" id="testimonials">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="testimonials__header fade-in">
+      <span class="section__eyebrow">Testimonials</span>
+      <h2 class="section__heading">What founders are saying</h2>
+      <p class="section__subheading">
+        Real feedback from people who've shipped with Meridian.
+      </p>
+    </div>
+
+    <!-- Grid -->
+    <div class="testimonials__grid">
+      {testimonials.map((t, i) => (
+        <figure class={`testimonial-card fade-in delay-${i + 1}`}>
+
+          <!-- Stars -->
+          <div class="testimonial-card__stars" aria-label="5 stars">
+            {Array.from({ length: 5 }).map(() => (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                <path d="M7 1l1.63 3.3 3.64.53-2.63 2.57.62 3.62L7 9.25l-3.26 1.77.62-3.62L1.73 4.83l3.64-.53L7 1z"/>
+              </svg>
+            ))}
+          </div>
+
+          <!-- Quote -->
+          <blockquote class="testimonial-card__quote">
+            <p>"{t.quote}"</p>
+          </blockquote>
+
+          <!-- Attribution -->
+          <figcaption class="testimonial-card__author">
+            <div class="author__avatar" aria-hidden="true">
+              {t.initials}
+            </div>
+            <div class="author__info">
+              <span class="author__name">{t.name}</span>
+              <span class="author__title">{t.title}</span>
+            </div>
+          </figcaption>
+
+        </figure>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .testimonials {
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .testimonials__header {
+    max-width: 560px;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── Grid ───────────────────────────────────────────── */
+  .testimonials__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  /* ── Card ───────────────────────────────────────────── */
+  .testimonial-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem 1.875rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin: 0;
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
+  }
+
+  .testimonial-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(200, 169, 110, 0.2);
+  }
+
+  /* Stars */
+  .testimonial-card__stars {
+    display: flex;
+    gap: 3px;
+    color: var(--color-accent);
+  }
+
+  /* Quote */
+  .testimonial-card__quote {
+    flex: 1;
+  }
+
+  .testimonial-card__quote p {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+    margin: 0;
+    font-style: normal;
+  }
+
+  /* Attribution */
+  .testimonial-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Avatar circle */
+  .author__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(200, 169, 110, 0.12);
+    border: 1.5px solid rgba(200, 169, 110, 0.30);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .author__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .author__name {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .author__title {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  /* ── Responsive ─────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .testimonials__grid {
+      grid-template-columns: 1fr;
+      max-width: 540px;
+      gap: 1rem;
+    }
+  }
+</style>
