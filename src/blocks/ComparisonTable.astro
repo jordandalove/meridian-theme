@@ -135,10 +135,9 @@ const highlightCol = 1;
   }
 
   /* ── Header row ──────────────────────────────────────── */
+  /* NOTE: position:sticky on thead does not work inside overflow-x:auto containers.
+     The header background is set here for visual clarity but won't stick on scroll. */
   thead {
-    position: sticky;
-    top: 0;
-    z-index: 2;
     background-color: var(--color-surface);
   }
 

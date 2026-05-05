@@ -67,14 +67,7 @@ const { features = [
     {features.map((feature, i) => (
       <div class={`showcase-row fade-in ${feature.imageLeft ? 'showcase-row--image-left' : ''}`}>
 
-        <!-- Illustrated placeholder panel -->
-        <div class="showcase-panel">
-          <div class="showcase-panel__grid" aria-hidden="true"></div>
-          <div class="showcase-panel__glow"  aria-hidden="true"></div>
-          <div class="showcase-panel__icon" set:html={feature.icon} />
-        </div>
-
-        <!-- Text column -->
+        <!-- Text column (always first in DOM; CSS order moves it right when imageLeft=true) -->
         <div class="showcase-text">
           <span class="section__eyebrow">{feature.eyebrow}</span>
           <h3 class="showcase-text__heading">{feature.heading}</h3>
@@ -87,6 +80,13 @@ const { features = [
               </svg>
             </a>
           )}
+        </div>
+
+        <!-- Illustrated panel (always second in DOM; CSS order moves it left when imageLeft=true) -->
+        <div class="showcase-panel">
+          <div class="showcase-panel__grid" aria-hidden="true"></div>
+          <div class="showcase-panel__glow"  aria-hidden="true"></div>
+          <div class="showcase-panel__icon" set:html={feature.icon} />
         </div>
 
       </div>
@@ -113,9 +113,15 @@ const { features = [
     border-top: 1px solid var(--color-border);
   }
 
-  /* image-left: swap order so panel comes first visually */
+  /* Default: text left, panel right (text is first in DOM, panel second).
+     image-left: panel moves to col 1 by pulling its order below text's default 0. */
   .showcase-row--image-left .showcase-panel {
     order: -1;
+  }
+
+  /* Also push text to the right when panel goes left */
+  .showcase-row--image-left .showcase-text {
+    order: 1;
   }
 
   /* ── Illustrated panel ───────────────────────────────── */

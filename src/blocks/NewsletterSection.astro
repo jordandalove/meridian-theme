@@ -132,6 +132,16 @@ const {
 
     setLoading(true);
 
+    // If no real endpoint is configured, show success after a brief pause
+    // so the component demos correctly without a backend.
+    if (!actionUrl || actionUrl === '/api/subscribe') {
+      await new Promise((r) => setTimeout(r, 800));
+      if (form)    { form.setAttribute('aria-hidden', 'true'); form.style.display = 'none'; }
+      if (success) { success.removeAttribute('aria-hidden'); success.classList.add('is-visible'); }
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch(actionUrl, {
         method: 'POST',

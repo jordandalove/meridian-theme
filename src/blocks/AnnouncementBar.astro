@@ -57,6 +57,14 @@ const {
     bar.style.display = 'none';
   }
 
+  // Publish bar height as a CSS variable so StickyHeader can offset its top position
+  function publishHeight() {
+    const h = (bar && bar.style.display !== 'none') ? bar.offsetHeight : 0;
+    document.documentElement.style.setProperty('--announcement-height', h + 'px');
+  }
+  publishHeight();
+  window.addEventListener('resize', publishHeight);
+
   dismiss?.addEventListener('click', () => {
     bar.style.height   = bar.offsetHeight + 'px';
     bar.style.overflow = 'hidden';
@@ -70,6 +78,7 @@ const {
     });
     bar.addEventListener('transitionend', () => {
       bar.style.display = 'none';
+      publishHeight(); // reset CSS variable to 0 after bar collapses
     }, { once: true });
     localStorage.setItem(storageKey, 'true');
   });

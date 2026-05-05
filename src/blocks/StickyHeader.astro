@@ -49,7 +49,7 @@ const {
   <div class="container sh__inner">
 
     <!-- Logo -->
-    <a href="/" class="sh__logo" aria-label="{logoText} home">
+    <a href="/" class="sh__logo" aria-label={`${logoText} home`}>
       <svg class="sh__logo-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
         <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
         <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
@@ -94,7 +94,7 @@ const {
 >
   <div class="sh-overlay__inner">
     <div class="sh-overlay__top">
-      <a href="/" class="sh__logo sh-overlay__logo" aria-label="{logoText} home">
+      <a href="/" class="sh__logo sh-overlay__logo" aria-label={`${logoText} home`}>
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
           <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
           <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
@@ -168,7 +168,7 @@ const {
 <style>
   .sh {
     position: fixed;
-    top: 0;
+    top: var(--announcement-height, 0px); /* offsets below AnnouncementBar if present */
     left: 0;
     right: 0;
     z-index: 200;
@@ -302,7 +302,7 @@ const {
   .sh-overlay {
     position: fixed;
     inset: 0;
-    z-index: 199;
+    z-index: 399; /* must exceed AnnouncementBar's z-index 300 to cover it when open */
     background-color: var(--color-bg);
     display: flex;
     flex-direction: column;

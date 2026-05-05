@@ -220,26 +220,27 @@ const { testimonials = [
   }
 
   /* ── Slides ──────────────────────────────────────────── */
+  /* Grid stacking: all slides share the same grid cell so the container
+     height is determined by the tallest slide — no height jump on transition. */
   .tc-slides {
-    position: relative;
-    min-height: 280px;
+    display: grid;
   }
 
   .tc-slide {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.5s ease;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    visibility: hidden;
   }
 
   .tc-slide--active {
     opacity: 1;
     pointer-events: auto;
-    position: relative;
+    visibility: visible;
   }
 
   /* Stars */
@@ -363,10 +364,6 @@ const { testimonials = [
   @media (max-width: 640px) {
     .tc-slide__quote {
       font-size: 1.0625rem;
-    }
-
-    .tc-slides {
-      min-height: 340px;
     }
   }
 </style>
