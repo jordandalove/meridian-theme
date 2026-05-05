@@ -1,0 +1,373 @@
+---
+/*
+ * BlogGrid
+ * --------
+ * Props:
+ *   posts          Array<{
+ *     category:   string;
+ *     title:      string;
+ *     excerpt:    string;
+ *     slug:       string;
+ *     authorName: string;
+ *     authorInitials: string;
+ *     date:       string;    — ISO 8601 or any Date-parseable string
+ *     readTime:   string;    — e.g. "5 min read"
+ *   }>
+ *   showViewAll    boolean   — show "View all posts" CTA (default: true)
+ *   viewAllHref    string    — URL for the view all button (default: "/blog")
+ */
+
+interface BlogPost {
+  category:       string;
+  title:          string;
+  excerpt:        string;
+  slug:           string;
+  authorName:     string;
+  authorInitials: string;
+  date:           string;
+  readTime:       string;
+}
+
+interface Props {
+  posts?:       BlogPost[];
+  showViewAll?: boolean;
+  viewAllHref?: string;
+}
+
+const { posts = [
+  {
+    category:       'Tutorial',
+    title:          'How to deploy an Astro site to Vercel in under 5 minutes',
+    excerpt:        'Vercel and Astro are a perfect pairing. Here\'s the full walkthrough — from pushing to GitHub to a live URL with automatic deployments on every commit.',
+    slug:           'deploy-astro-to-vercel',
+    authorName:     'Alex Chen',
+    authorInitials: 'AC',
+    date:           '2025-05-12',
+    readTime:       '4 min read',
+  },
+  {
+    category:       'Design',
+    title:          'Why dark mode is the default choice for SaaS products in 2025',
+    excerpt:        'Dark themes reduce cognitive load, look premium, and are increasingly the default expectation for technical audiences. Here\'s the UX case for starting dark.',
+    slug:           'dark-mode-saas-default',
+    authorName:     'Mia Torres',
+    authorInitials: 'MT',
+    date:           '2025-04-28',
+    readTime:       '6 min read',
+  },
+  {
+    category:       'Growth',
+    title:          'The landing page stack solo founders actually use',
+    excerpt:        'After talking to 40+ indie hackers, a clear pattern emerged: Astro for speed, Tailwind for styling, Gumroad for payments, and Vercel for hosting. Here\'s why.',
+    slug:           'landing-page-stack-solo-founders',
+    authorName:     'Jordan Lee',
+    authorInitials: 'JL',
+    date:           '2025-04-15',
+    readTime:       '8 min read',
+  },
+  {
+    category:       'Technical',
+    title:          'TailwindCSS v4\'s CSS-first config: what changed and why it matters',
+    excerpt:        'No more tailwind.config.js. In v4, your design tokens live in a single CSS file. This post walks through what changed, what broke, and how to migrate in 20 minutes.',
+    slug:           'tailwindcss-v4-css-first-config',
+    authorName:     'Sam Park',
+    authorInitials: 'SP',
+    date:           '2025-03-30',
+    readTime:       '7 min read',
+  },
+  {
+    category:       'Tutorial',
+    title:          'Using WordPress as a headless CMS with Astro',
+    excerpt:        'Your clients already know WordPress. You want the performance of a static site. Headless WordPress + Astro gives you both. Here\'s the full integration guide.',
+    slug:           'wordpress-headless-astro',
+    authorName:     'Priya Nair',
+    authorInitials: 'PN',
+    date:           '2025-03-18',
+    readTime:       '10 min read',
+  },
+  {
+    category:       'Business',
+    title:          'Pricing your first digital product: lessons from 6 months on Gumroad',
+    excerpt:        'I launched at $29, raised to $49, then $79. Each price change increased revenue. This post covers what I learned about anchoring, tiers, and buyer psychology.',
+    slug:           'pricing-digital-product-gumroad',
+    authorName:     'Marcus Webb',
+    authorInitials: 'MW',
+    date:           '2025-03-02',
+    readTime:       '9 min read',
+  },
+], showViewAll = true, viewAllHref = '/blog' } = Astro.props;
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric',
+  });
+}
+---
+
+<section class="section blog-grid" id="blog">
+  <div class="container">
+
+    <div class="blog-grid__header fade-in">
+      <span class="section__eyebrow">Blog</span>
+      <h2 class="section__heading">From the blog.</h2>
+      <p class="section__subheading">
+        Tutorials, design thinking, and product lessons from the Meridian team.
+      </p>
+    </div>
+
+    <div class="blog-grid__grid">
+      {posts.map((post, i) => (
+        <article class={`blog-card fade-in delay-${(i % 3) + 1}`}>
+          <div class="blog-card__inner">
+            <header class="blog-card__header">
+              <span class="blog-card__category">{post.category}</span>
+            </header>
+
+            <h3 class="blog-card__title">
+              <a href={`/blog/${post.slug}`} class="blog-card__title-link">
+                {post.title}
+              </a>
+            </h3>
+
+            <p class="blog-card__excerpt">{post.excerpt}</p>
+
+            <footer class="blog-card__footer">
+              <div class="blog-card__author">
+                <div class="blog-card__avatar" aria-hidden="true">{post.authorInitials}</div>
+                <div class="blog-card__meta">
+                  <span class="blog-card__author-name">{post.authorName}</span>
+                  <span class="blog-card__date-time">
+                    <time datetime={post.date}>{formatDate(post.date)}</time>
+                    <span aria-hidden="true"> · </span>
+                    {post.readTime}
+                  </span>
+                </div>
+              </div>
+              <a href={`/blog/${post.slug}`} class="blog-card__read-more" aria-label={`Read: ${post.title}`}>
+                Read
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.5 6h7M6 2.5L9.5 6 6 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </footer>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    {showViewAll && (
+      <div class="blog-grid__cta fade-in">
+        <a href={viewAllHref} class="btn btn--ghost">
+          View all posts
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    )}
+
+  </div>
+</section>
+
+<style>
+  .blog-grid {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .blog-grid__header {
+    max-width: 560px;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── Grid ────────────────────────────────────────────── */
+  .blog-grid__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  /* ── Card ────────────────────────────────────────────── */
+  .blog-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .blog-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(200, 169, 110, 0.25);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .blog-card__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.75rem;
+  }
+
+  /* Category pill */
+  .blog-card__category {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    background-color: rgba(200, 169, 110, 0.1);
+    border: 1px solid rgba(200, 169, 110, 0.2);
+    border-radius: 100px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 1rem;
+  }
+
+  /* Title */
+  .blog-card__title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-card__title-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .blog-card__title-link:hover {
+    color: var(--color-accent);
+  }
+
+  .blog-card__title-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Excerpt */
+  .blog-card__excerpt {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+    margin: 0 0 1.5rem;
+    flex: 1;
+
+    /* Clamp to 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Footer */
+  .blog-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .blog-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .blog-card__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: rgba(200, 169, 110, 0.12);
+    border: 1px solid rgba(200, 169, 110, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  .blog-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .blog-card__author-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .blog-card__date-time {
+    font-size: 0.75rem;
+    color: var(--color-muted-soft);
+    white-space: nowrap;
+  }
+
+  .blog-card__read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+
+  .blog-card__read-more:hover {
+    color: var(--color-accent-hover);
+    gap: 0.5rem;
+  }
+
+  .blog-card__read-more:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* ── View all CTA ────────────────────────────────────── */
+  .blog-grid__cta {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .blog-grid__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .blog-grid__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .blog-card__excerpt {
+      -webkit-line-clamp: 4;
+    }
+  }
+</style>

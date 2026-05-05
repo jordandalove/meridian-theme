@@ -1,0 +1,372 @@
+---
+/*
+ * TestimonialCarousel
+ * -------------------
+ * Props:
+ *   testimonials   Array<{
+ *     quote:    string;
+ *     name:     string;
+ *     role:     string;
+ *     company:  string;
+ *     initials: string;
+ *   }>
+ *   interval   number   — auto-advance delay in ms (default: 5000)
+ *
+ * Auto-advances through testimonials with a fade transition.
+ * Pauses on hover. Manual prev/next controls and dot indicators included.
+ * Pure vanilla JS — no libraries.
+ */
+
+interface Testimonial {
+  quote:    string;
+  name:     string;
+  role:     string;
+  company:  string;
+  initials: string;
+}
+
+interface Props {
+  testimonials?: Testimonial[];
+  interval?:     number;
+}
+
+const { testimonials = [
+  {
+    quote:    'Meridian saved us at least two weeks of design and dev work. We went from idea to a fully deployed landing page in a single afternoon. The code quality is genuinely impressive — clean, readable, and easy to extend.',
+    name:     'Alex Müller',
+    role:     'Founder',
+    company:  'Launchpad HQ',
+    initials: 'AM',
+  },
+  {
+    quote:    'I\'ve bought a lot of templates over the years. Most are beautiful screenshots that become a nightmare to customize. Meridian is different — the CSS variables mean I had it rebranded in 15 minutes, and it still looked polished.',
+    name:     'Priya Nair',
+    role:     'Head of Growth',
+    company:  'Fieldnotes',
+    initials: 'PN',
+  },
+  {
+    quote:    'The Astro + TailwindCSS v4 combo is exactly what I\'d been waiting for. Sub-second builds, zero JS by default, and a lighthouse score of 100 out of the box. Meridian is the fastest landing page I\'ve ever shipped.',
+    name:     'Marcus Tran',
+    role:     'Staff Engineer',
+    company:  'Orbital Systems',
+    initials: 'MT',
+  },
+  {
+    quote:    'Our marketing team wanted a page that actually looked like a premium product, not a generic SaaS template. Meridian delivered that. Several prospects have commented on how professional the site looks before even seeing a demo.',
+    name:     'Sophie Brennan',
+    role:     'VP Marketing',
+    company:  'Beacon Analytics',
+    initials: 'SB',
+  },
+  {
+    quote:    'I\'m not a designer. I\'m a solo founder who just needed something that works and looks great. Meridian is exactly that. The README is clear, the components are well-named, and I never had to guess what anything did.',
+    name:     'Jordan Hayes',
+    role:     'Indie Hacker',
+    company:  'Toolstack.io',
+    initials: 'JH',
+  },
+], interval = 5000 } = Astro.props;
+---
+
+<section class="section testimonial-carousel" id="testimonial-carousel">
+  <div class="container">
+
+    <div class="testimonial-carousel__header fade-in">
+      <span class="section__eyebrow">Testimonials</span>
+      <h2 class="section__heading">Loved by founders.</h2>
+    </div>
+
+    <div
+      class="tc-stage fade-in delay-1"
+      id="tc-stage"
+      aria-roledescription="carousel"
+      aria-label="Customer testimonials"
+    >
+      <!-- Slides -->
+      <div class="tc-slides" id="tc-slides">
+        {testimonials.map((t, i) => (
+          <div
+            class={`tc-slide ${i === 0 ? 'tc-slide--active' : ''}`}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${testimonials.length}`}
+            aria-hidden={i !== 0}
+          >
+            <!-- Stars -->
+            <div class="tc-slide__stars" aria-label="5 out of 5 stars">
+              {Array.from({ length: 5 }).map(() => (
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 1l1.854 3.756 4.146.603-3 2.924.708 4.131L8 10.25l-3.708 1.164.708-4.131L2 4.359l4.146-.603L8 1z"/>
+                </svg>
+              ))}
+            </div>
+
+            <blockquote class="tc-slide__quote">"{t.quote}"</blockquote>
+
+            <footer class="tc-slide__author">
+              <div class="tc-slide__avatar" aria-hidden="true">{t.initials}</div>
+              <div>
+                <cite class="tc-slide__name">{t.name}</cite>
+                <span class="tc-slide__meta">{t.role}, {t.company}</span>
+              </div>
+            </footer>
+          </div>
+        ))}
+      </div>
+
+      <!-- Controls -->
+      <div class="tc-controls">
+        <button class="tc-btn" id="tc-prev" aria-label="Previous testimonial">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M11 13.5L6.5 9 11 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="tc-dots" id="tc-dots" role="tablist" aria-label="Select testimonial">
+          {testimonials.map((_, i) => (
+            <button
+              class={`tc-dot ${i === 0 ? 'tc-dot--active' : ''}`}
+              role="tab"
+              aria-selected={i === 0}
+              aria-label={`Go to testimonial ${i + 1}`}
+              data-index={i}
+            ></button>
+          ))}
+        </div>
+
+        <button class="tc-btn" id="tc-next" aria-label="Next testimonial">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M7 4.5L11.5 9 7 13.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script define:vars={{ interval }}>
+  const slides  = Array.from(document.querySelectorAll('.tc-slide'));
+  const dots    = Array.from(document.querySelectorAll('.tc-dot'));
+  const prev    = document.getElementById('tc-prev');
+  const next    = document.getElementById('tc-next');
+  const stage   = document.getElementById('tc-stage');
+
+  let current = 0;
+  let timer   = null;
+
+  function goTo(index) {
+    slides[current].classList.remove('tc-slide--active');
+    slides[current].setAttribute('aria-hidden', 'true');
+    dots[current].classList.remove('tc-dot--active');
+    dots[current].setAttribute('aria-selected', 'false');
+
+    current = (index + slides.length) % slides.length;
+
+    slides[current].classList.add('tc-slide--active');
+    slides[current].setAttribute('aria-hidden', 'false');
+    dots[current].classList.add('tc-dot--active');
+    dots[current].setAttribute('aria-selected', 'true');
+  }
+
+  function startTimer() {
+    timer = setInterval(() => goTo(current + 1), interval);
+  }
+
+  function stopTimer() {
+    clearInterval(timer);
+  }
+
+  prev?.addEventListener('click', () => { stopTimer(); goTo(current - 1); startTimer(); });
+  next?.addEventListener('click', () => { stopTimer(); goTo(current + 1); startTimer(); });
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      stopTimer();
+      goTo(Number(dot.dataset.index));
+      startTimer();
+    });
+  });
+
+  // Pause on hover
+  stage?.addEventListener('mouseenter', stopTimer);
+  stage?.addEventListener('mouseleave', startTimer);
+
+  // Keyboard: arrow keys when stage is focused
+  stage?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft')  { stopTimer(); goTo(current - 1); startTimer(); }
+    if (e.key === 'ArrowRight') { stopTimer(); goTo(current + 1); startTimer(); }
+  });
+
+  startTimer();
+</script>
+
+<style>
+  .testimonial-carousel {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .testimonial-carousel__header {
+    max-width: 560px;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── Stage ───────────────────────────────────────────── */
+  .tc-stage {
+    max-width: 780px;
+    position: relative;
+  }
+
+  /* ── Slides ──────────────────────────────────────────── */
+  .tc-slides {
+    position: relative;
+    min-height: 280px;
+  }
+
+  .tc-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .tc-slide--active {
+    opacity: 1;
+    pointer-events: auto;
+    position: relative;
+  }
+
+  /* Stars */
+  .tc-slide__stars {
+    display: flex;
+    gap: 3px;
+    color: var(--color-accent);
+  }
+
+  /* Quote */
+  .tc-slide__quote {
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+    margin: 0;
+    font-style: italic;
+  }
+
+  /* Author */
+  .tc-slide__author {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .tc-slide__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(200, 169, 110, 0.15);
+    border: 1px solid rgba(200, 169, 110, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    font-style: normal;
+  }
+
+  .tc-slide__name {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text);
+    font-style: normal;
+  }
+
+  .tc-slide__meta {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* ── Controls ────────────────────────────────────────── */
+  .tc-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .tc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .tc-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background-color: rgba(200, 169, 110, 0.08);
+  }
+
+  .tc-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .tc-dots {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .tc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--color-border);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .tc-dot--active {
+    background-color: var(--color-accent);
+    transform: scale(1.3);
+  }
+
+  .tc-dot:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .tc-slide__quote {
+      font-size: 1.0625rem;
+    }
+
+    .tc-slides {
+      min-height: 340px;
+    }
+  }
+</style>

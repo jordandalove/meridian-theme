@@ -1,0 +1,145 @@
+---
+/*
+ * SocialProofBar
+ * --------------
+ * Props:
+ *   label   string   — heading above the logo row (default: "Trusted by teams at")
+ *   speed   number   — marquee animation duration in seconds (default: 28)
+ *                      Lower = faster. The track is duplicated so the loop is seamless.
+ */
+
+interface Props {
+  label?: string;
+  speed?: number;
+}
+
+const {
+  label = 'Trusted by teams at',
+  speed = 28,
+} = Astro.props;
+
+const companies = [
+  'Vercel',
+  'Linear',
+  'Notion',
+  'Stripe',
+  'Raycast',
+  'Loom',
+  'Resend',
+  'Planetscale',
+  'Supabase',
+  'Clerk',
+];
+---
+
+<div class="social-proof-bar">
+  <div class="container">
+    <p class="social-proof-bar__label">{label}</p>
+  </div>
+
+  <div class="social-proof-bar__track-outer" aria-hidden="true">
+    <!-- Duplicated so the CSS marquee loops seamlessly -->
+    <div class="social-proof-bar__track" style={`--marquee-speed: ${speed}s`}>
+      {[...companies, ...companies].map((name) => (
+        <span class="social-proof-bar__logo">{name}</span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .social-proof-bar {
+    padding-block: 3rem;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .social-proof-bar__label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted-soft);
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  /* Outer wrapper clips overflow and fades edges */
+  .social-proof-bar__track-outer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .social-proof-bar__track-outer::before,
+  .social-proof-bar__track-outer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 120px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .social-proof-bar__track-outer::before {
+    left: 0;
+    background: linear-gradient(to right, var(--color-surface), transparent);
+  }
+
+  .social-proof-bar__track-outer::after {
+    right: 0;
+    background: linear-gradient(to left, var(--color-surface), transparent);
+  }
+
+  /* The scrolling track */
+  .social-proof-bar__track {
+    display: flex;
+    align-items: center;
+    gap: 3.5rem;
+    width: max-content;
+    animation: marquee var(--marquee-speed, 28s) linear infinite;
+  }
+
+  .social-proof-bar__track:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); } /* -50% because track is doubled */
+  }
+
+  .social-proof-bar__logo {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--color-muted-soft);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+    user-select: none;
+  }
+
+  .social-proof-bar__logo:hover {
+    color: var(--color-muted);
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .social-proof-bar__track {
+      animation: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      gap: 2rem 3rem;
+      padding-inline: 2rem;
+    }
+
+    .social-proof-bar__track-outer::before,
+    .social-proof-bar__track-outer::after {
+      display: none;
+    }
+  }
+</style>

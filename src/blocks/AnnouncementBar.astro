@@ -1,0 +1,170 @@
+---
+/*
+ * AnnouncementBar
+ * ---------------
+ * Props:
+ *   message     string   — announcement copy shown on the left
+ *   ctaText     string   — link label on the right (default: "Read more")
+ *   ctaHref     string   — URL the right-side link points to (default: "#")
+ *   storageKey  string   — localStorage key used to remember dismissal
+ *                          (default: "meridian_announcement_dismissed")
+ */
+
+interface Props {
+  message:    string;
+  ctaText?:   string;
+  ctaHref?:   string;
+  storageKey?: string;
+}
+
+const {
+  message    = '✨ Meridian v1.1 is out — new blocks, new integrations.',
+  ctaText    = 'See what\'s new',
+  ctaHref    = '#',
+  storageKey = 'meridian_announcement_dismissed',
+} = Astro.props;
+---
+
+<div class="announcement-bar" id="announcement-bar" role="banner" aria-label="Announcement">
+  <div class="announcement-bar__inner container">
+    <span class="announcement-bar__message">{message}</span>
+    <div class="announcement-bar__right">
+      <a href={ctaHref} class="announcement-bar__cta">
+        {ctaText}
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2.5 6h7M6 2.5L9.5 6 6 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <button
+        class="announcement-bar__dismiss"
+        id="announcement-dismiss"
+        aria-label="Dismiss announcement"
+      >
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ storageKey }}>
+  const bar     = document.getElementById('announcement-bar');
+  const dismiss = document.getElementById('announcement-dismiss');
+
+  // Hide immediately if already dismissed
+  if (localStorage.getItem(storageKey) === 'true') {
+    bar.style.display = 'none';
+  }
+
+  dismiss?.addEventListener('click', () => {
+    bar.style.height   = bar.offsetHeight + 'px';
+    bar.style.overflow = 'hidden';
+    // Kick off collapse
+    requestAnimationFrame(() => {
+      bar.style.transition = 'height 0.3s ease, padding 0.3s ease, opacity 0.3s ease';
+      bar.style.height     = '0';
+      bar.style.paddingTop = '0';
+      bar.style.paddingBottom = '0';
+      bar.style.opacity    = '0';
+    });
+    bar.addEventListener('transitionend', () => {
+      bar.style.display = 'none';
+    }, { once: true });
+    localStorage.setItem(storageKey, 'true');
+  });
+</script>
+
+<style>
+  .announcement-bar {
+    background-color: var(--color-accent);
+    color: #0F0F0F;
+    padding: 0.625rem 0;
+    position: relative;
+    z-index: 300; /* sits above the navbar z-index of 200 */
+  }
+
+  .announcement-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .announcement-bar__message {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .announcement-bar__right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .announcement-bar__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #0F0F0F;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(15, 15, 15, 0.35);
+    padding-bottom: 1px;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .announcement-bar__cta:hover {
+    opacity: 0.75;
+    border-color: transparent;
+  }
+
+  .announcement-bar__cta:focus-visible {
+    outline: 2px solid #0F0F0F;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .announcement-bar__dismiss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #0F0F0F;
+    opacity: 0.65;
+    padding: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .announcement-bar__dismiss:hover {
+    opacity: 1;
+    background-color: rgba(15, 15, 15, 0.12);
+  }
+
+  .announcement-bar__dismiss:focus-visible {
+    outline: 2px solid #0F0F0F;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .announcement-bar__message {
+      font-size: 0.8125rem;
+      white-space: normal;
+    }
+  }
+</style>

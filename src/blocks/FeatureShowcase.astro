@@ -1,0 +1,223 @@
+---
+/*
+ * FeatureShowcase
+ * ---------------
+ * Props:
+ *   features   Array<{
+ *     eyebrow:    string;
+ *     heading:    string;
+ *     body:       string;
+ *     ctaText?:   string;
+ *     ctaHref?:   string;
+ *     icon:       string;  — inline SVG string
+ *     imageLeft:  boolean; — true = image on left, text on right
+ *   }>
+ *
+ * Renders an alternating two-column layout. Each row has an illustrated
+ * placeholder panel on one side and editorial text on the other.
+ */
+
+interface ShowcaseFeature {
+  eyebrow:   string;
+  heading:   string;
+  body:      string;
+  ctaText?:  string;
+  ctaHref?:  string;
+  icon:      string;
+  imageLeft: boolean;
+}
+
+interface Props {
+  features?: ShowcaseFeature[];
+}
+
+const { features = [
+  {
+    eyebrow:   'Analytics',
+    heading:   'Know exactly what\'s working.',
+    body:      'Real-time dashboards surface the metrics that matter — conversion rates, revenue attribution, user drop-off points. Stop guessing. Ship what the data tells you to ship.',
+    ctaText:   'Explore analytics',
+    ctaHref:   '#features',
+    icon:      `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="4" y="24" width="6" height="12" rx="2" fill="currentColor" opacity="0.3"/><rect x="14" y="16" width="6" height="20" rx="2" fill="currentColor" opacity="0.5"/><rect x="24" y="8" width="6" height="28" rx="2" fill="currentColor" opacity="0.8"/><path d="M6 18l8-8 8 6 10-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    imageLeft: false,
+  },
+  {
+    eyebrow:   'Collaboration',
+    heading:   'Your whole team, in sync.',
+    body:      'Shared workspaces, inline comments, and live presence indicators mean no more "which version is this?" emails. Everyone sees the same source of truth, always.',
+    ctaText:   'See how it works',
+    ctaHref:   '#how-it-works',
+    icon:      `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="6" stroke="currentColor" stroke-width="2" opacity="0.6"/><circle cx="28" cy="14" r="6" stroke="currentColor" stroke-width="2" opacity="0.6"/><path d="M4 34c0-5.5 4.5-10 10-10h12c5.5 0 10 4.5 10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    imageLeft: true,
+  },
+  {
+    eyebrow:   'Deployment',
+    heading:   'From commit to live in under 4 minutes.',
+    body:      'Push to main and your Astro site builds and deploys to the global CDN automatically. Zero-downtime deploys, instant rollbacks, and a preview URL for every pull request.',
+    ctaText:   'Read the docs',
+    ctaHref:   '#',
+    icon:      `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4v20M12 16l8 8 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28v4a2 2 0 002 2h20a2 2 0 002-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/></svg>`,
+    imageLeft: false,
+  },
+] } = Astro.props;
+---
+
+<section class="section feature-showcase" id="feature-showcase">
+  <div class="container">
+    {features.map((feature, i) => (
+      <div class={`showcase-row fade-in ${feature.imageLeft ? 'showcase-row--image-left' : ''}`}>
+
+        <!-- Illustrated placeholder panel -->
+        <div class="showcase-panel">
+          <div class="showcase-panel__grid" aria-hidden="true"></div>
+          <div class="showcase-panel__glow"  aria-hidden="true"></div>
+          <div class="showcase-panel__icon" set:html={feature.icon} />
+        </div>
+
+        <!-- Text column -->
+        <div class="showcase-text">
+          <span class="section__eyebrow">{feature.eyebrow}</span>
+          <h3 class="showcase-text__heading">{feature.heading}</h3>
+          <p class="showcase-text__body">{feature.body}</p>
+          {feature.ctaText && feature.ctaHref && (
+            <a href={feature.ctaHref} class="showcase-text__cta">
+              {feature.ctaText}
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          )}
+        </div>
+
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .feature-showcase {
+    background-color: var(--color-bg);
+  }
+
+  /* ── Row layout ──────────────────────────────────────── */
+  .showcase-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .showcase-row + .showcase-row {
+    margin-top: 6rem;
+    padding-top: 6rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* image-left: swap order so panel comes first visually */
+  .showcase-row--image-left .showcase-panel {
+    order: -1;
+  }
+
+  /* ── Illustrated panel ───────────────────────────────── */
+  .showcase-panel {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .showcase-panel__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200, 169, 110, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 169, 110, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .showcase-panel__glow {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 200px;
+    background: radial-gradient(ellipse at top, rgba(200, 169, 110, 0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .showcase-panel__icon {
+    position: relative;
+    z-index: 1;
+    color: var(--color-accent);
+    opacity: 0.9;
+  }
+
+  /* ── Text column ─────────────────────────────────────── */
+  .showcase-text__heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw, 2.375rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    margin-bottom: 1.125rem;
+    margin-top: 0.5rem;
+  }
+
+  .showcase-text__body {
+    font-size: 1.0625rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+    max-width: 480px;
+    margin-bottom: 1.75rem;
+  }
+
+  .showcase-text__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: gap 0.2s ease, color 0.2s ease;
+  }
+
+  .showcase-text__cta:hover {
+    color: var(--color-accent-hover);
+    gap: 0.65rem;
+  }
+
+  .showcase-text__cta:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .showcase-row {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .showcase-row--image-left .showcase-panel {
+      order: 0;
+    }
+
+    .showcase-row + .showcase-row {
+      margin-top: 4rem;
+      padding-top: 4rem;
+    }
+
+    .showcase-text__body {
+      max-width: 100%;
+    }
+  }
+</style>

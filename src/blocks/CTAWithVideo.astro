@@ -1,0 +1,365 @@
+---
+/*
+ * CTAWithVideo
+ * ------------
+ * Props:
+ *   heading            string   — main headline
+ *   subtext            string   — supporting paragraph
+ *   primaryCtaText     string   — primary button label
+ *   primaryCtaHref     string   — primary button URL
+ *   secondaryCtaText   string   — secondary button label
+ *   secondaryCtaHref   string   — secondary button URL
+ *   videoUrl           string   — YouTube embed URL (e.g. https://www.youtube.com/embed/VIDEO_ID)
+ *   thumbnailLabel     string   — accessible label for the video thumbnail button
+ */
+
+interface Props {
+  heading?:          string;
+  subtext?:          string;
+  primaryCtaText?:   string;
+  primaryCtaHref?:   string;
+  secondaryCtaText?: string;
+  secondaryCtaHref?: string;
+  videoUrl?:         string;
+  thumbnailLabel?:   string;
+}
+
+const {
+  heading          = 'See Meridian in action.',
+  subtext          = 'Watch a 3-minute walkthrough: from unzipping the theme to a fully deployed, customized landing page. No edits, no speeding up — just real time.',
+  primaryCtaText   = 'Get Meridian',
+  primaryCtaHref   = '#pricing',
+  secondaryCtaText = 'View docs',
+  secondaryCtaHref = '#',
+  videoUrl         = 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+  thumbnailLabel   = 'Play demo video',
+} = Astro.props;
+---
+
+<section class="section cta-video" id="cta-video">
+  <div class="container">
+    <div class="cta-video__inner fade-in">
+
+      <!-- Text side -->
+      <div class="cta-video__text">
+        <span class="section__eyebrow">Watch the demo</span>
+        <h2 class="cta-video__heading">{heading}</h2>
+        <p class="cta-video__subtext">{subtext}</p>
+        <div class="cta-video__actions">
+          <a href={primaryCtaHref} class="btn btn--accent btn--lg">
+            {primaryCtaText}
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+              <path d="M3 7.5h9M8 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href={secondaryCtaHref} class="btn btn--ghost btn--lg">
+            {secondaryCtaText}
+          </a>
+        </div>
+      </div>
+
+      <!-- Video thumbnail -->
+      <button
+        class="cta-video__thumbnail"
+        id="video-trigger"
+        aria-label={thumbnailLabel}
+        aria-haspopup="dialog"
+      >
+        <!-- Grid overlay -->
+        <div class="cta-video__thumb-grid" aria-hidden="true"></div>
+        <!-- Glow -->
+        <div class="cta-video__thumb-glow" aria-hidden="true"></div>
+        <!-- Play button -->
+        <div class="cta-video__play" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M8 5.5l10 5.5-10 5.5V5.5z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="cta-video__thumb-label">{thumbnailLabel}</span>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+<!-- Video modal -->
+<div
+  class="video-modal"
+  id="video-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label={thumbnailLabel}
+  aria-hidden="true"
+>
+  <div class="video-modal__overlay" id="video-overlay"></div>
+  <div class="video-modal__content">
+    <button class="video-modal__close" id="video-close" aria-label="Close video">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="video-modal__frame-wrap">
+      <iframe
+        id="video-iframe"
+        class="video-modal__iframe"
+        src=""
+        data-src={videoUrl}
+        title={thumbnailLabel}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        loading="lazy"
+      ></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  const trigger  = document.getElementById('video-trigger');
+  const modal    = document.getElementById('video-modal');
+  const overlay  = document.getElementById('video-overlay');
+  const closeBtn = document.getElementById('video-close');
+  const iframe   = document.getElementById('video-iframe') as HTMLIFrameElement | null;
+
+  function openModal() {
+    if (!modal || !iframe) return;
+    // Load the video only when the modal opens (lazy)
+    if (!iframe.src && iframe.dataset.src) {
+      iframe.src = iframe.dataset.src + '?autoplay=1&rel=0';
+    }
+    modal.removeAttribute('aria-hidden');
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function closeModal() {
+    if (!modal || !iframe) return;
+    modal.setAttribute('aria-hidden', 'true');
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    // Stop video by clearing src
+    iframe.src = '';
+    trigger?.focus();
+  }
+
+  trigger?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  overlay?.addEventListener('click', closeModal);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('is-open')) closeModal();
+  });
+</script>
+
+<style>
+  .cta-video {
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cta-video__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  /* ── Text ────────────────────────────────────────────── */
+  .cta-video__heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 3.5vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    margin-bottom: 1.125rem;
+    margin-top: 0.5rem;
+  }
+
+  .cta-video__subtext {
+    font-size: 1.0625rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+    max-width: 460px;
+    margin-bottom: 2rem;
+  }
+
+  .cta-video__actions {
+    display: flex;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── Video thumbnail ─────────────────────────────────── */
+  .cta-video__thumbnail {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .cta-video__thumbnail:hover {
+    border-color: rgba(200, 169, 110, 0.45);
+    box-shadow: 0 0 40px rgba(200, 169, 110, 0.1);
+  }
+
+  .cta-video__thumbnail:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .cta-video__thumb-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200, 169, 110, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 169, 110, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+  }
+
+  .cta-video__thumb-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(200, 169, 110, 0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-video__play {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+    color: #0F0F0F;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .cta-video__thumbnail:hover .cta-video__play {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(200, 169, 110, 0.4);
+  }
+
+  .cta-video__thumb-label {
+    position: relative;
+    z-index: 1;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  /* ── Modal ───────────────────────────────────────────── */
+  .video-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .video-modal.is-open {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  .video-modal__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.88);
+    cursor: pointer;
+  }
+
+  .video-modal__content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .video-modal__close {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .video-modal__close:hover {
+    color: var(--color-text);
+    border-color: var(--color-muted);
+  }
+
+  .video-modal__close:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .video-modal__frame-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background-color: #000;
+  }
+
+  .video-modal__iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .cta-video__inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .cta-video__subtext {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cta-video__actions {
+      flex-direction: column;
+    }
+
+    .cta-video__actions .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

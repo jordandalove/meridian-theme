@@ -1,0 +1,344 @@
+---
+/*
+ * NewsletterSection
+ * -----------------
+ * Props:
+ *   heading     string   — section headline
+ *   subtext     string   — paragraph below the headline
+ *   actionUrl   string   — POST endpoint (Mailchimp, ConvertKit, custom API, etc.)
+ *   buttonText  string   — submit button label (default: "Subscribe")
+ *
+ * Client-side validation rejects empty or malformed emails before fetch.
+ * On success: form is hidden, a checkmark success state is shown.
+ * On network/API error: an error message is shown inline.
+ * The success checkmark animates in with CSS only.
+ */
+
+interface Props {
+  heading?:    string;
+  subtext?:    string;
+  actionUrl?:  string;
+  buttonText?: string;
+}
+
+const {
+  heading    = 'Stay in the loop.',
+  subtext    = 'Get notified when we ship new blocks, integrations, and theme updates. We send maybe two emails a month.',
+  actionUrl  = '/api/subscribe',
+  buttonText = 'Subscribe',
+} = Astro.props;
+---
+
+<section class="section newsletter-section" id="newsletter">
+  <div class="container">
+    <div class="newsletter-section__inner fade-in">
+
+      <div class="newsletter-section__text">
+        <span class="section__eyebrow">Newsletter</span>
+        <h2 class="newsletter-section__heading">{heading}</h2>
+        <p class="newsletter-section__subtext">{subtext}</p>
+      </div>
+
+      <div class="newsletter-section__form-wrap">
+        <!-- Form -->
+        <form
+          class="newsletter-section__form"
+          id="newsletter-form"
+          novalidate
+          aria-label="Newsletter signup"
+        >
+          <div class="newsletter-section__input-row">
+            <label for="newsletter-email" class="sr-only">Email address</label>
+            <input
+              type="email"
+              id="newsletter-email"
+              name="email"
+              class="newsletter-section__input"
+              placeholder="you@company.com"
+              autocomplete="email"
+              aria-required="true"
+              aria-describedby="newsletter-error"
+            />
+            <button type="submit" class="btn btn--accent newsletter-section__submit">
+              <span class="newsletter-section__btn-text">{buttonText}</span>
+              <svg class="newsletter-section__spinner" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-dasharray="28" stroke-dashoffset="10" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <p class="newsletter-section__error" id="newsletter-error" role="alert" aria-live="polite"></p>
+          <p class="newsletter-section__fine-print">
+            No spam. Unsubscribe anytime.
+          </p>
+        </form>
+
+        <!-- Success state (hidden until submit) -->
+        <div class="newsletter-section__success" id="newsletter-success" aria-live="polite" aria-hidden="true">
+          <div class="newsletter-section__check">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+              <path class="newsletter-section__check-path" d="M8 14l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="newsletter-section__success-text">You're in. Talk soon.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ actionUrl }}>
+  const form    = document.getElementById('newsletter-form');
+  const success = document.getElementById('newsletter-success');
+  const errorEl = document.getElementById('newsletter-error');
+  const input   = document.getElementById('newsletter-email');
+  const btn     = form?.querySelector('.newsletter-section__submit');
+  const btnText = form?.querySelector('.newsletter-section__btn-text');
+
+  function setError(msg) {
+    if (errorEl) {
+      errorEl.textContent = msg;
+      errorEl.classList.toggle('is-visible', !!msg);
+    }
+    input?.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function setLoading(loading) {
+    if (btn) {
+      btn.disabled = loading;
+      btn.classList.toggle('is-loading', loading);
+    }
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setError('');
+
+    const email = input?.value?.trim() || '';
+
+    // Validate
+    if (!email) {
+      setError('Please enter your email address.');
+      input?.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('That doesn\'t look like a valid email address.');
+      input?.focus();
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch(actionUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+
+      // Show success
+      if (form)    form.setAttribute('aria-hidden', 'true');
+      if (form)    form.style.display = 'none';
+      if (success) {
+        success.removeAttribute('aria-hidden');
+        success.classList.add('is-visible');
+      }
+    } catch (err) {
+      setError('Something went wrong. Please try again or email us directly.');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  // Clear error on input
+  input?.addEventListener('input', () => setError(''));
+</script>
+
+<style>
+  .newsletter-section {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .newsletter-section__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  /* ── Text side ───────────────────────────────────────── */
+  .newsletter-section__heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw, 2.375rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .newsletter-section__subtext {
+    font-size: 1.0625rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+    max-width: 420px;
+    margin: 0;
+  }
+
+  /* ── Form ────────────────────────────────────────────── */
+  .newsletter-section__form-wrap {
+    position: relative;
+  }
+
+  .newsletter-section__input-row {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  .newsletter-section__input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 1rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+  }
+
+  .newsletter-section__input::placeholder {
+    color: var(--color-muted-soft);
+  }
+
+  .newsletter-section__input:focus {
+    border-color: rgba(200, 169, 110, 0.5);
+    box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.1);
+  }
+
+  .newsletter-section__input[aria-invalid="true"] {
+    border-color: #e05555;
+  }
+
+  .newsletter-section__submit {
+    height: 48px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  /* Loading state */
+  .newsletter-section__spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: none;
+    animation: spinSlow 0.8s linear infinite;
+  }
+
+  .newsletter-section__submit.is-loading .newsletter-section__btn-text {
+    opacity: 0;
+  }
+
+  .newsletter-section__submit.is-loading .newsletter-section__spinner {
+    display: block;
+  }
+
+  /* Error message */
+  .newsletter-section__error {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: #e07070;
+    min-height: 1.2em;
+    display: none;
+  }
+
+  .newsletter-section__error.is-visible {
+    display: block;
+  }
+
+  /* Fine print */
+  .newsletter-section__fine-print {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-muted-soft);
+  }
+
+  /* ── Success state ───────────────────────────────────── */
+  .newsletter-section__success {
+    display: none;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .newsletter-section__success.is-visible {
+    display: flex;
+    animation: fadeInUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .newsletter-section__check {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  /* Draws the checkmark via stroke-dashoffset animation */
+  .newsletter-section__check-path {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: drawCheck 0.5s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .newsletter-section__success-text {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  /* Screen-reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .newsletter-section__inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .newsletter-section__subtext {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .newsletter-section__input-row {
+      flex-direction: column;
+    }
+
+    .newsletter-section__submit {
+      width: 100%;
+    }
+  }
+</style>

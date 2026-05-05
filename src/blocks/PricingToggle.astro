@@ -1,0 +1,425 @@
+---
+/*
+ * PricingToggle
+ * -------------
+ * Props: none — all content is hardcoded below but clearly labelled for editing.
+ *
+ * A three-tier pricing section with a monthly/annual toggle.
+ * Annual pricing surfaces a "Save 20%" badge.
+ * The toggle uses a hidden <input type="checkbox"> styled as a pill switch.
+ * A small inline <script> adds a CSS class to the section that the CSS
+ * uses to swap prices — zero re-render, no framework needed.
+ */
+
+const tiers = [
+  {
+    id:          'free',
+    name:        'Free',
+    monthly:     '$0',
+    annual:      '$0',
+    period:      'forever',
+    description: 'Everything you need to get started and validate your idea.',
+    cta:         'Get started',
+    ctaStyle:    'ghost',
+    featured:    false,
+    features: [
+      '1 project',
+      '3 team members',
+      '5GB storage',
+      'Community support',
+      'Basic analytics',
+    ],
+  },
+  {
+    id:          'pro',
+    name:        'Pro',
+    monthly:     '$49',
+    annual:      '$39',
+    period:      '/mo',
+    description: 'For growing teams who need more power and fewer limits.',
+    badge:       'Most Popular',
+    cta:         'Buy now',
+    ctaStyle:    'accent',
+    featured:    true,
+    features: [
+      'Unlimited projects',
+      'Unlimited team members',
+      '100GB storage',
+      'Priority email support',
+      'Advanced analytics',
+      'Custom domains',
+      'API access',
+      'Audit logs',
+    ],
+  },
+  {
+    id:          'enterprise',
+    name:        'Enterprise',
+    monthly:     'Custom',
+    annual:      'Custom',
+    period:      '',
+    description: 'Dedicated infrastructure and white-glove onboarding for large teams.',
+    cta:         'Contact us',
+    ctaStyle:    'ghost',
+    featured:    false,
+    features: [
+      'Everything in Pro',
+      'Dedicated infrastructure',
+      'SSO / SAML',
+      'Custom SLA',
+      'Volume discounts',
+      'Onboarding specialist',
+      'Security review',
+      'Custom contracts',
+      '99.99% uptime SLA',
+      '24/7 phone support',
+    ],
+  },
+];
+---
+
+<section class="section pricing-toggle" id="pricing-toggle">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="pricing-toggle__header fade-in">
+      <span class="section__eyebrow">Pricing</span>
+      <h2 class="section__heading">Simple, transparent pricing.</h2>
+      <p class="section__subheading">
+        Start free. Scale as you grow. No hidden fees, ever.
+      </p>
+    </div>
+
+    <!-- Toggle -->
+    <div class="pricing-toggle__switch-row fade-in delay-1" aria-label="Billing period">
+      <span class="pricing-toggle__switch-label">Monthly</span>
+      <label class="pricing-toggle__switch" for="billing-toggle" aria-label="Switch to annual billing">
+        <input type="checkbox" id="billing-toggle" class="pricing-toggle__checkbox" role="switch" aria-checked="false" />
+        <span class="pricing-toggle__track" aria-hidden="true">
+          <span class="pricing-toggle__thumb"></span>
+        </span>
+      </label>
+      <span class="pricing-toggle__switch-label">
+        Annual
+        <span class="pricing-toggle__save-badge">Save 20%</span>
+      </span>
+    </div>
+
+    <!-- Cards -->
+    <div class="pricing-toggle__grid fade-in delay-2">
+      {tiers.map((tier) => (
+        <div class={`pt-card ${tier.featured ? 'pt-card--featured' : ''}`}>
+          {tier.badge && (
+            <div class="pt-card__badge" aria-label="Most popular tier">{tier.badge}</div>
+          )}
+
+          <div class="pt-card__header">
+            <h3 class="pt-card__name">{tier.name}</h3>
+            <div class="pt-card__price-wrap">
+              <span class="pt-card__price pt-card__price--monthly">{tier.monthly}</span>
+              <span class="pt-card__price pt-card__price--annual">{tier.annual}</span>
+              {tier.period && (
+                <span class="pt-card__period">{tier.period}</span>
+              )}
+            </div>
+            <p class="pt-card__desc">{tier.description}</p>
+          </div>
+
+          <ul class="pt-card__features" role="list">
+            {tier.features.map((f) => (
+              <li class="pt-card__feature">
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+                  <circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="1.2" opacity="0.3"/>
+                  <path d="M4.5 7.5l2 2 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                {f}
+              </li>
+            ))}
+          </ul>
+
+          <a
+            href={tier.id === 'enterprise' ? 'mailto:hello@meridian-theme.com' : '#'}
+            class={`btn btn--lg pt-card__cta ${tier.ctaStyle === 'accent' ? 'btn--accent' : 'btn--ghost'}`}
+          >
+            {tier.cta}
+          </a>
+        </div>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const toggle  = document.getElementById('billing-toggle') as HTMLInputElement | null;
+  const section = document.querySelector('.pricing-toggle');
+
+  toggle?.addEventListener('change', () => {
+    const isAnnual = toggle.checked;
+    toggle.setAttribute('aria-checked', String(isAnnual));
+    section?.classList.toggle('is-annual', isAnnual);
+  });
+</script>
+
+<style>
+  .pricing-toggle {
+    background-color: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* ── Header ──────────────────────────────────────────── */
+  .pricing-toggle__header {
+    max-width: 560px;
+    margin-bottom: 3rem;
+  }
+
+  /* ── Toggle row ──────────────────────────────────────── */
+  .pricing-toggle__switch-row {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .pricing-toggle__switch-label {
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pricing-toggle__save-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    background-color: rgba(200, 169, 110, 0.15);
+    border: 1px solid rgba(200, 169, 110, 0.3);
+    color: var(--color-accent);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 100px;
+  }
+
+  /* Styled checkbox as pill switch */
+  .pricing-toggle__switch {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+  }
+
+  .pricing-toggle__checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .pricing-toggle__track {
+    display: block;
+    width: 44px;
+    height: 24px;
+    background-color: var(--color-border);
+    border-radius: 100px;
+    transition: background-color 0.2s ease;
+    position: relative;
+  }
+
+  .pricing-toggle__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background-color: var(--color-muted);
+    border-radius: 50%;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .pricing-toggle__checkbox:checked ~ .pricing-toggle__track {
+    background-color: var(--color-accent);
+  }
+
+  .pricing-toggle__checkbox:checked ~ .pricing-toggle__track .pricing-toggle__thumb {
+    transform: translateX(20px);
+    background-color: #0F0F0F;
+  }
+
+  .pricing-toggle__checkbox:focus-visible ~ .pricing-toggle__track {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Grid ────────────────────────────────────────────── */
+  .pricing-toggle__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding-top: 1rem;
+  }
+
+  /* ── Card base ───────────────────────────────────────── */
+  .pt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.875rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pt-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .pt-card--featured {
+    border-color: rgba(200, 169, 110, 0.45);
+    animation: cardGlow 3.5s ease-in-out infinite;
+  }
+
+  @keyframes cardGlow {
+    0%, 100% {
+      box-shadow: 0 0 0 1px rgba(200, 169, 110, 0.15), 0 0 30px rgba(200, 169, 110, 0.06);
+    }
+    50% {
+      box-shadow: 0 0 0 1px rgba(200, 169, 110, 0.40), 0 0 50px rgba(200, 169, 110, 0.13);
+    }
+  }
+
+  /* ── Badge ───────────────────────────────────────────── */
+  .pt-card__badge {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.3rem 0.875rem;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
+    color: #0F0F0F;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* ── Card header ─────────────────────────────────────── */
+  .pt-card__header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .pt-card__name {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .pt-card__price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+    min-height: 3.25rem;
+  }
+
+  /* Price switching via parent class */
+  .pt-card__price {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-text);
+  }
+
+  .pt-card--featured .pt-card__price {
+    color: var(--color-accent);
+  }
+
+  /* Default: show monthly, hide annual */
+  .pt-card__price--annual  { display: none; }
+  .pt-card__price--monthly { display: block; }
+
+  /* When section has .is-annual: flip */
+  .is-annual .pt-card__price--annual  { display: block; }
+  .is-annual .pt-card__price--monthly { display: none;  }
+
+  .pt-card__period {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    align-self: flex-end;
+    padding-bottom: 0.25rem;
+  }
+
+  .pt-card__desc {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ── Feature list ────────────────────────────────────── */
+  .pt-card__features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    flex: 1;
+  }
+
+  .pt-card__feature {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    line-height: 1.4;
+  }
+
+  .pt-card__feature svg {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+
+  /* ── CTA ─────────────────────────────────────────────── */
+  .pt-card__cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 1024px) {
+    .pricing-toggle__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pt-card:last-child {
+      grid-column: 1 / -1;
+      max-width: 420px;
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pricing-toggle__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pt-card:last-child {
+      grid-column: auto;
+      max-width: none;
+      justify-self: auto;
+    }
+  }
+</style>

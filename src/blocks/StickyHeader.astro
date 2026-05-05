@@ -1,0 +1,391 @@
+---
+/*
+ * StickyHeader
+ * ------------
+ * Props:
+ *   logoText   string                               — brand name (default: "Meridian")
+ *   navLinks   Array<{ label: string; href: string }> — navigation items
+ *   ctaText    string                               — CTA button label
+ *   ctaHref    string                               — CTA button URL
+ *
+ * Uses an IntersectionObserver on a 1px sentinel div at the top of the page
+ * instead of a scroll event listener — lower CPU overhead.
+ * At top: transparent background, 1.5rem logo.
+ * After scrolling: solid surface background + blur + border, smaller logo.
+ * Mobile: fullscreen overlay nav with close button, Escape key dismissal,
+ * and body scroll lock.
+ */
+
+interface NavLink {
+  label: string;
+  href:  string;
+}
+
+interface Props {
+  logoText?: string;
+  navLinks?: NavLink[];
+  ctaText?:  string;
+  ctaHref?:  string;
+}
+
+const {
+  logoText = 'Meridian',
+  navLinks = [
+    { label: 'Features', href: '#features'   },
+    { label: 'Pricing',  href: '#pricing'    },
+    { label: 'FAQ',      href: '#faq'        },
+    { label: 'Blog',     href: '#'           },
+  ],
+  ctaText = 'Get Started',
+  ctaHref = '#pricing',
+} = Astro.props;
+---
+
+<!-- Sentinel: 1px div at the very top. When it leaves the viewport,
+     the header switches to its scrolled state. -->
+<div id="sh-sentinel" aria-hidden="true" style="position:absolute;top:0;left:0;height:1px;width:1px;pointer-events:none;"></div>
+
+<header class="sh" id="sh">
+  <div class="container sh__inner">
+
+    <!-- Logo -->
+    <a href="/" class="sh__logo" aria-label="{logoText} home">
+      <svg class="sh__logo-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
+        <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="sh__logo-text">{logoText}</span>
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="sh__nav" aria-label="Primary navigation">
+      {navLinks.map((link) => (
+        <a href={link.href} class="sh__link">{link.label}</a>
+      ))}
+    </nav>
+
+    <!-- Desktop CTA -->
+    <a href={ctaHref} class="btn btn--accent btn--sm sh__cta">{ctaText}</a>
+
+    <!-- Mobile hamburger -->
+    <button
+      class="sh__hamburger"
+      id="sh-toggle"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="sh-overlay"
+    >
+      <span class="sh__line"></span>
+      <span class="sh__line"></span>
+      <span class="sh__line"></span>
+    </button>
+
+  </div>
+</header>
+
+<!-- Fullscreen mobile overlay -->
+<div
+  class="sh-overlay"
+  id="sh-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Navigation menu"
+  aria-hidden="true"
+>
+  <div class="sh-overlay__inner">
+    <div class="sh-overlay__top">
+      <a href="/" class="sh__logo sh-overlay__logo" aria-label="{logoText} home">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
+          <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>{logoText}</span>
+      </a>
+      <button class="sh-overlay__close" id="sh-close" aria-label="Close navigation menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sh-overlay__nav" aria-label="Mobile navigation">
+      {navLinks.map((link) => (
+        <a href={link.href} class="sh-overlay__link">{link.label}</a>
+      ))}
+    </nav>
+
+    <a href={ctaHref} class="btn btn--accent btn--lg sh-overlay__cta">{ctaText}</a>
+  </div>
+</div>
+
+<script>
+  const header   = document.getElementById('sh');
+  const sentinel = document.getElementById('sh-sentinel');
+  const toggle   = document.getElementById('sh-toggle');
+  const overlay  = document.getElementById('sh-overlay');
+  const closeBtn = document.getElementById('sh-close');
+
+  // ── Scroll state via IntersectionObserver ──────────────
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      header?.classList.toggle('sh--scrolled', !entry.isIntersecting);
+    },
+    { threshold: 0 }
+  );
+  if (sentinel) observer.observe(sentinel);
+
+  // ── Mobile menu ────────────────────────────────────────
+  function openMenu() {
+    toggle?.setAttribute('aria-expanded', 'true');
+    overlay?.removeAttribute('aria-hidden');
+    overlay?.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  }
+
+  function closeMenu() {
+    toggle?.setAttribute('aria-expanded', 'false');
+    overlay?.setAttribute('aria-hidden', 'true');
+    overlay?.classList.remove('is-open');
+    document.body.style.overflow = '';
+    toggle?.focus();
+  }
+
+  toggle?.addEventListener('click',  openMenu);
+  closeBtn?.addEventListener('click', closeMenu);
+
+  // Close when a nav link is clicked
+  overlay?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  // Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay?.classList.contains('is-open')) closeMenu();
+  });
+</script>
+
+<style>
+  .sh {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      backdrop-filter 0.35s ease;
+    border-bottom: 1px solid transparent;
+  }
+
+  .sh--scrolled {
+    background-color: rgba(15, 15, 15, 0.90);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border-bottom-color: var(--color-border);
+  }
+
+  /* ── Inner layout ────────────────────────────────────── */
+  .sh__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 72px;
+    transition: height 0.3s ease;
+  }
+
+  .sh--scrolled .sh__inner {
+    height: 60px;
+  }
+
+  /* ── Logo ────────────────────────────────────────────── */
+  .sh__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    color: var(--color-accent);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .sh__logo:hover { opacity: 0.8; }
+  .sh__logo:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 3px; }
+
+  .sh__logo-text {
+    font-size: 1.4375rem;
+    transition: font-size 0.3s ease;
+  }
+
+  .sh--scrolled .sh__logo-text {
+    font-size: 1.25rem;
+  }
+
+  /* ── Desktop nav ─────────────────────────────────────── */
+  .sh__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .sh__link {
+    position: relative;
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: color 0.2s ease;
+  }
+
+  .sh__link::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 0.75rem;
+    right: 0.75rem;
+    height: 1px;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sh__link:hover { color: var(--color-text); }
+  .sh__link:hover::after { transform: scaleX(1); }
+  .sh__link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* ── CTA ─────────────────────────────────────────────── */
+  .sh__cta {
+    margin-left: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  /* ── Hamburger ───────────────────────────────────────── */
+  .sh__hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.2s ease;
+  }
+
+  .sh__hamburger:hover { background-color: rgba(255, 255, 255, 0.06); }
+  .sh__hamburger:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .sh__line {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background-color: var(--color-text);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── Fullscreen overlay ──────────────────────────────── */
+  .sh-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    background-color: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-12px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .sh-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .sh-overlay__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+    padding-top: 1.25rem;
+  }
+
+  .sh-overlay__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sh-overlay__logo {
+    font-size: 1.25rem;
+  }
+
+  .sh-overlay__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .sh-overlay__close:hover { color: var(--color-text); border-color: var(--color-muted); }
+  .sh-overlay__close:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .sh-overlay__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+  }
+
+  .sh-overlay__link {
+    display: block;
+    padding: 1rem 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--color-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+    transition: color 0.2s ease, padding-left 0.2s ease;
+  }
+
+  .sh-overlay__link:hover { color: var(--color-text); padding-left: 0.875rem; }
+  .sh-overlay__link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .sh-overlay__cta {
+    margin-top: 2rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .sh__nav, .sh__cta { display: none; }
+    .sh__hamburger { display: flex; }
+  }
+</style>

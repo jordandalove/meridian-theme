@@ -589,6 +589,116 @@ The downside: no visual editor, no non-technical contributors. If you ever need 
 
 ---
 
+## Using blocks with your CMS
+
+Three of the Meridian blocks — `BlogGrid`, `TestimonialCarousel`, and `FAQAccordion` — are designed to accept live data from any CMS via props. The default content in each block is static placeholder data, but swapping in real CMS data is a single step: fetch your data in the Astro frontmatter and pass it as the `posts`, `testimonials`, or `faqs` prop.
+
+This means you get the full benefit of the block's design, animations, and responsive layout with zero re-work.
+
+### Example: BlogGrid with Contentful
+
+Suppose you have a `blogPost` content type in Contentful with fields: `title`, `slug`, `excerpt`, `category`, `author` (reference), and `publishedAt`.
+
+```astro
+---
+// src/pages/index.astro (or wherever you use the block)
+import contentful from 'contentful';
+import BlogGrid from '../blocks/BlogGrid.astro';
+
+const client = contentful.createClient({
+  space:       import.meta.env.CONTENTFUL_SPACE_ID,
+  accessToken: import.meta.env.CONTENTFUL_ACCESS_TOKEN,
+});
+
+const response = await client.getEntries({
+  content_type: 'blogPost',
+  order:        ['-fields.publishedAt'],
+  limit:        6,
+});
+
+// Reshape Contentful's response to match BlogGrid's prop interface
+const posts = response.items.map((item) => {
+  const f          = item.fields as any;
+  const authorName = f.author?.fields?.name ?? 'Unknown';
+  const initials   = authorName
+    .split(' ')
+    .map((n: string) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return {
+    category:       String(f.category ?? 'Article'),
+    title:          String(f.title),
+    excerpt:        String(f.excerpt),
+    slug:           String(f.slug),
+    authorName,
+    authorInitials: initials,
+    date:           String(f.publishedAt),
+    readTime:       `${Math.ceil(String(f.body ?? '').split(' ').length / 200)} min read`,
+  };
+});
+---
+
+<BlogGrid posts={posts} viewAllHref="/blog" />
+```
+
+The same pattern applies to every other CMS. Fetch your data, reshape it to match the block's prop interface, pass it in. The block doesn't know or care where the data came from.
+
+### Example: FAQAccordion with Sanity
+
+```astro
+---
+import { sanityClient } from '../lib/sanity';
+import FAQAccordion from '../blocks/FAQAccordion.astro';
+
+const rawFaqs = await sanityClient.fetch(`
+  *[_type == "faq"] | order(order asc) {
+    question,
+    answer,
+    category
+  }
+`);
+---
+
+<FAQAccordion faqs={rawFaqs} />
+```
+
+Your Sanity schema just needs `question` (string), `answer` (string), and `category` (string) fields. The category filter pills generate automatically from the unique category values in your data.
+
+### Example: TestimonialCarousel with Notion
+
+```astro
+---
+import { Client } from '@notionhq/client';
+import TestimonialCarousel from '../blocks/TestimonialCarousel.astro';
+
+const notion = new Client({ auth: import.meta.env.NOTION_TOKEN });
+
+const response = await notion.databases.query({
+  database_id: import.meta.env.NOTION_DATABASE_ID,
+  filter: { property: 'Published', checkbox: { equals: true } },
+});
+
+const testimonials = response.results.map((page: any) => {
+  const name = page.properties.Name?.title[0]?.plain_text ?? '';
+  return {
+    quote:    page.properties.Quote?.rich_text[0]?.plain_text    ?? '',
+    name,
+    role:     page.properties.Role?.rich_text[0]?.plain_text     ?? '',
+    company:  page.properties.Company?.rich_text[0]?.plain_text  ?? '',
+    initials: name.split(' ').map((n: string) => n[0]).join('').slice(0, 2),
+  };
+});
+---
+
+<TestimonialCarousel testimonials={testimonials} interval={6000} />
+```
+
+The key principle in every case: Meridian blocks are just Astro components that accept a typed prop array. The data source is entirely up to you.
+
+---
+
 ## Need help with your integration?
 
 **Pro license holders** are welcome to email [jordandlove117@gmail.com](mailto:jordandlove117@gmail.com) with integration questions. Include a brief description of your stack (which CMS, what data you're trying to pull) and we'll point you in the right direction — usually within one business day.
