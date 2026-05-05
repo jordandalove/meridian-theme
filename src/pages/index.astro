@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
 import Features from '../components/Features.astro';
 import HowItWorks from '../components/HowItWorks.astro';
@@ -9,18 +8,78 @@ import Testimonials from '../components/Testimonials.astro';
 import FAQ from '../components/FAQ.astro';
 import CTA from '../components/CTA.astro';
 import Footer from '../components/Footer.astro';
+
+// Blocks
+import AnnouncementBar    from '../blocks/AnnouncementBar.astro';
+import StickyHeader       from '../blocks/StickyHeader.astro';
+import SocialProofBar     from '../blocks/SocialProofBar.astro';
+import MetricsBar         from '../blocks/MetricsBar.astro';
+import FeatureShowcase    from '../blocks/FeatureShowcase.astro';
+import ComparisonTable    from '../blocks/ComparisonTable.astro';
+import PricingToggle      from '../blocks/PricingToggle.astro';
+import TestimonialCarousel from '../blocks/TestimonialCarousel.astro';
+import BlogGrid           from '../blocks/BlogGrid.astro';
+import FAQAccordion       from '../blocks/FAQAccordion.astro';
+import CTAWithVideo       from '../blocks/CTAWithVideo.astro';
+import NewsletterSection  from '../blocks/NewsletterSection.astro';
 ---
 
 <Layout>
-  <Navbar />
+  <!-- Block: AnnouncementBar — sits above the header -->
+  <AnnouncementBar
+    message="✨ Meridian now includes 12 premium blocks — free for all license holders."
+    ctaText="See what's new"
+    ctaHref="https://github.com/jordandalove/meridian-theme"
+  />
+
+  <!-- Block: StickyHeader — replaces Navbar; IntersectionObserver-based scroll detection -->
+  <StickyHeader />
+
   <main>
     <Hero />
+
+    <!-- Block: SocialProofBar — CSS marquee of company wordmarks -->
+    <SocialProofBar />
+
+    <!-- Block: MetricsBar — count-up stats on scroll -->
+    <MetricsBar />
+
     <Features />
+
+    <!-- Block: FeatureShowcase — alternating two-column deep-dive rows -->
+    <FeatureShowcase />
+
     <HowItWorks />
+
+    <!-- Block: ComparisonTable — feature comparison vs competitors -->
+    <ComparisonTable />
+
     <Pricing />
+
+    <!-- Block: PricingToggle — three-tier pricing with monthly/annual switch -->
+    <PricingToggle />
+
     <Testimonials />
+
+    <!-- Block: TestimonialCarousel — auto-advancing carousel with dots + arrows -->
+    <TestimonialCarousel />
+
+    <!-- Block: BlogGrid — 3-column post grid, CMS-ready -->
+    <BlogGrid />
+
     <FAQ />
+
+    <!-- Block: FAQAccordion — FAQ with category filter pills -->
+    <FAQAccordion />
+
+    <!-- Block: CTAWithVideo — split CTA with YouTube lightbox -->
+    <CTAWithVideo />
+
+    <!-- Block: NewsletterSection — email signup with inline validation -->
+    <NewsletterSection />
+
     <CTA />
   </main>
+
   <Footer />
 </Layout>
