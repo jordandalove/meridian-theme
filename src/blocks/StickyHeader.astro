@@ -8,12 +8,9 @@
  *   ctaText    string                               — CTA button label
  *   ctaHref    string                               — CTA button URL
  *
- * Uses an IntersectionObserver on a 1px sentinel div at the top of the page
- * instead of a scroll event listener — lower CPU overhead.
- * At top: transparent background, 1.5rem logo.
- * After scrolling: solid surface background + blur + border, smaller logo.
- * Mobile: fullscreen overlay nav with close button, Escape key dismissal,
- * and body scroll lock.
+ * Scroll detection: IntersectionObserver on a 1px sentinel div (lower CPU than scroll events).
+ * Mobile overlay: full-screen nav with smooth open/close animation, staggered link entrances,
+ * focus trap, inert attribute management, iOS scroll lock, Escape key, aria-current tracking.
  */
 
 interface NavLink {
@@ -31,25 +28,23 @@ interface Props {
 const {
   logoText = 'Meridian',
   navLinks = [
-    { label: 'Features', href: '#features'   },
-    { label: 'Pricing',  href: '#pricing'    },
-    { label: 'FAQ',      href: '#faq'        },
-    { label: 'Blog',     href: '#'           },
+    { label: 'Features', href: '#features' },
+    { label: 'Pricing',  href: '#pricing'  },
+    { label: 'FAQ',      href: '#faq'      },
+    { label: 'Blog',     href: '#'         },
   ],
   ctaText = 'Get Started',
   ctaHref = '#pricing',
 } = Astro.props;
 ---
 
-<!-- Sentinel: 1px div at the very top. When it leaves the viewport,
-     the header switches to its scrolled state. -->
+<!-- Sentinel: exits viewport on first scroll, triggering the scrolled header state -->
 <div id="sh-sentinel" aria-hidden="true" style="position:absolute;top:0;left:0;height:1px;width:1px;pointer-events:none;"></div>
 
-<header class="sh" id="sh">
+<header class="sh" id="sh" role="banner">
   <div class="container sh__inner">
 
-    <!-- Logo -->
-    <a href="/" class="sh__logo" aria-label={`${logoText} home`}>
+    <a href="/" class="sh__logo" aria-label={`${logoText} — go to homepage`}>
       <svg class="sh__logo-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
         <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
         <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
@@ -57,49 +52,53 @@ const {
       <span class="sh__logo-text">{logoText}</span>
     </a>
 
-    <!-- Desktop nav -->
     <nav class="sh__nav" aria-label="Primary navigation">
       {navLinks.map((link) => (
         <a href={link.href} class="sh__link">{link.label}</a>
       ))}
     </nav>
 
-    <!-- Desktop CTA -->
     <a href={ctaHref} class="btn btn--accent btn--sm sh__cta">{ctaText}</a>
 
-    <!-- Mobile hamburger -->
     <button
       class="sh__hamburger"
       id="sh-toggle"
       aria-label="Open navigation menu"
       aria-expanded="false"
       aria-controls="sh-overlay"
+      aria-haspopup="dialog"
     >
-      <span class="sh__line"></span>
-      <span class="sh__line"></span>
-      <span class="sh__line"></span>
+      <span class="sh__line" aria-hidden="true"></span>
+      <span class="sh__line" aria-hidden="true"></span>
+      <span class="sh__line" aria-hidden="true"></span>
     </button>
 
   </div>
 </header>
 
-<!-- Fullscreen mobile overlay -->
+<!--
+  Mobile overlay — starts with aria-hidden + inert so it is invisible to both
+  screen readers and keyboard navigation until explicitly opened.
+-->
 <div
   class="sh-overlay"
   id="sh-overlay"
   role="dialog"
   aria-modal="true"
-  aria-label="Navigation menu"
+  aria-labelledby="sh-overlay-title"
   aria-hidden="true"
+  inert
 >
   <div class="sh-overlay__inner">
+
     <div class="sh-overlay__top">
-      <a href="/" class="sh__logo sh-overlay__logo" aria-label={`${logoText} home`}>
+      <a href="/" class="sh__logo sh-overlay__logo" aria-label={`${logoText} — go to homepage`} tabindex="-1">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
           <rect width="22" height="22" rx="5" fill="var(--color-surface)"/>
           <path d="M4 17V6l7 5 7-5v11" stroke="var(--color-accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>{logoText}</span>
+        <!-- Visually hidden title gives the dialog an accessible name via aria-labelledby -->
+        <span id="sh-overlay-title">{logoText}</span>
       </a>
       <button class="sh-overlay__close" id="sh-close" aria-label="Close navigation menu">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -115,84 +114,166 @@ const {
     </nav>
 
     <a href={ctaHref} class="btn btn--accent btn--lg sh-overlay__cta">{ctaText}</a>
+
   </div>
 </div>
 
 <script>
-  const header   = document.getElementById('sh');
+  const header   = document.getElementById('sh') as HTMLElement | null;
   const sentinel = document.getElementById('sh-sentinel');
-  const toggle   = document.getElementById('sh-toggle');
-  const overlay  = document.getElementById('sh-overlay');
-  const closeBtn = document.getElementById('sh-close');
+  const toggle   = document.getElementById('sh-toggle') as HTMLButtonElement | null;
+  const overlay  = document.getElementById('sh-overlay') as HTMLElement | null;
+  const closeBtn = document.getElementById('sh-close') as HTMLButtonElement | null;
 
-  // ── Scroll state via IntersectionObserver ──────────────
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      header?.classList.toggle('sh--scrolled', !entry.isIntersecting);
-    },
+  // ── Scroll state (IntersectionObserver) ────────────────
+  const scrollObserver = new IntersectionObserver(
+    ([entry]) => header?.classList.toggle('sh--scrolled', !entry.isIntersecting),
     { threshold: 0 }
   );
-  if (sentinel) observer.observe(sentinel);
+  if (sentinel) scrollObserver.observe(sentinel);
 
-  // ── Mobile menu ────────────────────────────────────────
-  function openMenu() {
-    toggle?.setAttribute('aria-expanded', 'true');
-    overlay?.removeAttribute('aria-hidden');
-    overlay?.classList.add('is-open');
+  // ── Focus trap ─────────────────────────────────────────
+  function trapFocus(e: KeyboardEvent) {
+    if (e.key !== 'Tab' || !overlay) return;
+    const focusable = Array.from(
+      overlay.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    );
+    const first = focusable[0];
+    const last  = focusable[focusable.length - 1];
+    if (!first || !last) return;
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  // ── iOS-safe scroll lock ────────────────────────────────
+  function lockScroll() {
+    const y = window.scrollY;
+    document.body.dataset.scrollLockY = String(y);
+    document.body.style.position = 'fixed';
+    document.body.style.top      = `-${y}px`;
+    document.body.style.width    = '100%';
     document.body.style.overflow = 'hidden';
-    closeBtn?.focus();
+  }
+
+  function unlockScroll() {
+    const y = parseInt(document.body.dataset.scrollLockY ?? '0', 10);
+    document.body.style.position = '';
+    document.body.style.top      = '';
+    document.body.style.width    = '';
+    document.body.style.overflow = '';
+    // scrollTo with instant behavior avoids a visible jump on iOS
+    window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+    delete document.body.dataset.scrollLockY;
+  }
+
+  // ── Open / close ────────────────────────────────────────
+  function openMenu() {
+    if (!overlay || !toggle) return;
+    toggle.setAttribute('aria-expanded', 'true');
+    overlay.removeAttribute('aria-hidden');
+    overlay.removeAttribute('inert');
+    overlay.dataset.state = 'open';
+    lockScroll();
+    document.addEventListener('keydown', trapFocus);
+    // Defer focus so the open animation has started before focus moves
+    requestAnimationFrame(() => closeBtn?.focus());
   }
 
   function closeMenu() {
-    toggle?.setAttribute('aria-expanded', 'false');
-    overlay?.setAttribute('aria-hidden', 'true');
-    overlay?.classList.remove('is-open');
-    document.body.style.overflow = '';
-    toggle?.focus();
+    if (!overlay || !toggle) return;
+    // Remove open state — CSS visibility trick handles the close animation
+    delete overlay.dataset.state;
+    // Mark as hidden immediately so screen readers stop reading it
+    overlay.setAttribute('aria-hidden', 'true');
+    // Restore inert after the CSS transition finishes (220ms)
+    setTimeout(() => overlay.setAttribute('inert', ''), 240);
+    toggle.setAttribute('aria-expanded', 'false');
+    unlockScroll();
+    document.removeEventListener('keydown', trapFocus);
+    toggle.focus();
   }
 
-  toggle?.addEventListener('click',  openMenu);
+  toggle?.addEventListener('click', openMenu);
   closeBtn?.addEventListener('click', closeMenu);
 
-  // Close when a nav link is clicked
   overlay?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', closeMenu);
   });
 
-  // Escape key
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay?.classList.contains('is-open')) closeMenu();
+    if (e.key === 'Escape' && overlay?.dataset.state === 'open') closeMenu();
   });
+
+  // ── aria-current: mark the nav link for the visible section ──
+  // Uses IntersectionObserver on each linked section.
+  const allNavLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.sh__link, .sh-overlay__link')
+  ).filter((a) => a.getAttribute('href')?.startsWith('#'));
+
+  if (allNavLinks.length) {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.id;
+          allNavLinks.forEach((a) => {
+            if (a.getAttribute('href') === `#${id}`) {
+              if (entry.isIntersecting) {
+                a.setAttribute('aria-current', 'true');
+              } else {
+                a.removeAttribute('aria-current');
+              }
+            }
+          });
+        });
+      },
+      { threshold: 0.45 }
+    );
+
+    allNavLinks.forEach((a) => {
+      const id      = a.getAttribute('href')?.slice(1);
+      const section = id ? document.getElementById(id) : null;
+      if (section) sectionObserver.observe(section);
+    });
+  }
 </script>
 
 <style>
+  /* ── Header shell ────────────────────────────────────── */
   .sh {
     position: fixed;
-    top: var(--announcement-height, 0px); /* offsets below AnnouncementBar if present */
+    top: var(--announcement-height, 0px);
     left: 0;
     right: 0;
     z-index: 200;
+    border-bottom: 1px solid transparent;
     transition:
       background-color 0.35s ease,
       border-color 0.35s ease,
-      backdrop-filter 0.35s ease;
-    border-bottom: 1px solid transparent;
+      top 0.3s ease;
   }
 
   .sh--scrolled {
-    background-color: rgba(15, 15, 15, 0.90);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    background-color: rgba(15, 15, 15, 0.92);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom-color: var(--color-border);
   }
 
-  /* ── Inner layout ────────────────────────────────────── */
+  /* ── Inner row ───────────────────────────────────────── */
   .sh__inner {
     display: flex;
     align-items: center;
     gap: 1rem;
     height: 72px;
-    transition: height 0.3s ease;
+    transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .sh--scrolled .sh__inner {
@@ -213,16 +294,18 @@ const {
   }
 
   .sh__logo:hover { opacity: 0.8; }
-  .sh__logo:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 3px; }
+  .sh__logo:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
 
   .sh__logo-text {
     font-size: 1.4375rem;
-    transition: font-size 0.3s ease;
+    transition: font-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .sh--scrolled .sh__logo-text {
-    font-size: 1.25rem;
-  }
+  .sh--scrolled .sh__logo-text { font-size: 1.25rem; }
 
   /* ── Desktop nav ─────────────────────────────────────── */
   .sh__nav {
@@ -256,11 +339,19 @@ const {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .sh__link:hover { color: var(--color-text); }
-  .sh__link:hover::after { transform: scaleX(1); }
-  .sh__link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .sh__link:hover,
+  .sh__link[aria-current="true"] { color: var(--color-text); }
 
-  /* ── CTA ─────────────────────────────────────────────── */
+  .sh__link[aria-current="true"]::after { transform: scaleX(1); }
+  .sh__link:hover::after              { transform: scaleX(1); }
+
+  .sh__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* ── Desktop CTA ─────────────────────────────────────── */
   .sh__cta {
     margin-left: 0.75rem;
     flex-shrink: 0;
@@ -271,19 +362,25 @@ const {
     display: none;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     gap: 5px;
+    width: 44px;
+    height: 44px;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 6px;
     margin-left: auto;
     flex-shrink: 0;
     border-radius: var(--radius-sm);
     transition: background-color 0.2s ease;
+    padding: 0;
   }
 
   .sh__hamburger:hover { background-color: rgba(255, 255, 255, 0.06); }
-  .sh__hamburger:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .sh__hamburger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 
   .sh__line {
     display: block;
@@ -291,47 +388,80 @@ const {
     height: 2px;
     background-color: var(--color-text);
     border-radius: 2px;
-    transition: transform 0.3s ease, opacity 0.3s ease;
+    transform-origin: center;
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity   0.2s  ease,
+      width     0.3s  cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(2) { opacity: 0; transform: scaleX(0); }
-  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  /* X morph — middle bar fades, outer bars cross */
+  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(2) {
+    opacity: 0;
+    width: 0;
+  }
+  .sh__hamburger[aria-expanded="true"] .sh__line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
 
-  /* ── Fullscreen overlay ──────────────────────────────── */
+  /* ── Mobile overlay ──────────────────────────────────── */
+  /*
+   * Visibility trick:
+   *   – Opening: visibility becomes visible at 0s delay, then opacity/transform animate in
+   *   – Closing: opacity/transform animate out, then visibility hides at end of transition
+   * This ensures the overlay is unreachable (visibility:hidden) when fully closed
+   * without needing JS to toggle display.
+   */
   .sh-overlay {
     position: fixed;
     inset: 0;
-    z-index: 399; /* must exceed AnnouncementBar's z-index 300 to cover it when open */
-    background-color: var(--color-bg);
+    z-index: 399;
     display: flex;
     flex-direction: column;
+    background-color: var(--color-bg);
+    overflow-y: auto;
+    overscroll-behavior: contain; /* prevents background scroll on iOS/Android */
+
+    /* Closed state */
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transform: translateY(-12px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    transform: translateY(-18px);
+    transition:
+      opacity    0.22s ease-in,
+      transform  0.22s ease-in,
+      visibility 0s   linear 0.22s; /* hide AFTER animation finishes */
   }
 
-  .sh-overlay.is-open {
+  .sh-overlay[data-state="open"] {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
+    transition:
+      opacity    0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      transform  0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s   linear 0s; /* show IMMEDIATELY */
   }
 
+  /* ── Overlay inner layout ────────────────────────────── */
   .sh-overlay__inner {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    padding: 1.5rem;
-    padding-top: 1.25rem;
+    min-height: 100%;
+    padding: 1.25rem 1.5rem 2rem;
   }
 
+  /* ── Overlay top bar ─────────────────────────────────── */
   .sh-overlay__top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 2.5rem;
     padding-bottom: 1.5rem;
+    margin-bottom: 1rem;
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -343,49 +473,131 @@ const {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     background: none;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     color: var(--color-muted);
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   }
 
-  .sh-overlay__close:hover { color: var(--color-text); border-color: var(--color-muted); }
-  .sh-overlay__close:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .sh-overlay__close:hover {
+    color: var(--color-text);
+    border-color: var(--color-muted);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
 
+  .sh-overlay__close:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Overlay nav links ───────────────────────────────── */
   .sh-overlay__nav {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
     flex: 1;
+    padding-top: 0.5rem;
   }
 
   .sh-overlay__link {
-    display: block;
-    padding: 1rem 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.125rem 0.5rem;
     font-size: 1.25rem;
     font-weight: 400;
     color: var(--color-muted);
     text-decoration: none;
     border-bottom: 1px solid var(--color-border);
-    transition: color 0.2s ease, padding-left 0.2s ease;
+    transition: color 0.2s ease, padding-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Start hidden for stagger animation */
+    opacity: 0;
+    transform: translateX(-14px);
   }
 
-  .sh-overlay__link:hover { color: var(--color-text); padding-left: 0.875rem; }
-  .sh-overlay__link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .sh-overlay__link:hover,
+  .sh-overlay__link[aria-current="true"] {
+    color: var(--color-text);
+    padding-left: 0.875rem;
+  }
 
+  .sh-overlay__link[aria-current="true"] {
+    color: var(--color-accent);
+  }
+
+  .sh-overlay__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* CTA button */
   .sh-overlay__cta {
     margin-top: 2rem;
     width: 100%;
     justify-content: center;
+    opacity: 0;
+    transform: translateX(-14px);
   }
 
-  /* ── Responsive ──────────────────────────────────────── */
+  /* ── Staggered entrance animations ───────────────────── */
+  .sh-overlay[data-state="open"] .sh-overlay__link {
+    animation: shLinkIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Per-child delays (supports up to 8 links) */
+  .sh-overlay__nav .sh-overlay__link:nth-child(1) { animation-delay:  80ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(2) { animation-delay: 120ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(3) { animation-delay: 160ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(4) { animation-delay: 200ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(5) { animation-delay: 240ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(6) { animation-delay: 280ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(7) { animation-delay: 320ms; }
+  .sh-overlay__nav .sh-overlay__link:nth-child(8) { animation-delay: 360ms; }
+
+  .sh-overlay[data-state="open"] .sh-overlay__cta {
+    animation: shLinkIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  }
+
+  @keyframes shLinkIn {
+    from { opacity: 0; transform: translateX(-14px); }
+    to   { opacity: 1; transform: translateX(0);     }
+  }
+
+  /* ── Responsive breakpoint ───────────────────────────── */
   @media (max-width: 768px) {
-    .sh__nav, .sh__cta { display: none; }
+    .sh__nav,
+    .sh__cta    { display: none; }
     .sh__hamburger { display: flex; }
+  }
+
+  /* ── Reduced motion ──────────────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .sh-overlay,
+    .sh-overlay[data-state="open"] {
+      transform: none !important;
+      transition: opacity 0.01s, visibility 0s !important;
+    }
+
+    .sh-overlay__link,
+    .sh-overlay__cta {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .sh__line {
+      transition: opacity 0.15s ease !important;
+    }
+
+    .sh__logo-text,
+    .sh__inner {
+      transition: none !important;
+    }
   }
 </style>
