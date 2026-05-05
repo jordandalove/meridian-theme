@@ -89,8 +89,9 @@ const {
     background-color: var(--color-accent);
     color: #0F0F0F;
     padding: 0.625rem 0;
-    position: relative;
-    z-index: 300; /* sits above the navbar z-index of 200 */
+    position: sticky;
+    top: 0;
+    z-index: 300; /* sits above the header z-index of 200 */
   }
 
   .announcement-bar__inner {
