@@ -1,170 +1,168 @@
-# Meridian Theme
+<h1 align="center">
+  <br />
+  Meridian
+  <br />
+</h1>
 
-**A premium Astro v6 + TailwindCSS v4 landing page theme for SaaS founders.**
+<p align="center">
+  <strong>A premium Astro v6 + TailwindCSS v4 landing page theme for SaaS founders.</strong><br />
+  Dark. Fast. Polished. Ship your product page in an afternoon.
+</p>
 
-Clean, fast, and fully customizable. Built to make your product look polished on day one.
+<p align="center">
+  <img src="https://img.shields.io/badge/Astro-v6-FF5D01?style=flat-square&logo=astro&logoColor=white" alt="Astro v6" />
+  <img src="https://img.shields.io/badge/TailwindCSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="TailwindCSS v4" />
+  <img src="https://img.shields.io/badge/TypeScript-Ready-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/License-Single%20%2F%20Unlimited-C8A96E?style=flat-square" alt="License" />
+</p>
 
 ---
 
 ## What's included
 
-| Section | File |
-|---|---|
-| Navigation | `src/components/Navbar.astro` |
-| Hero | `src/components/Hero.astro` |
-| Features | `src/components/Features.astro` |
-| How It Works | `src/components/HowItWorks.astro` |
-| Pricing | `src/components/Pricing.astro` |
-| Testimonials | `src/components/Testimonials.astro` |
-| FAQ | `src/components/FAQ.astro` |
-| Final CTA | `src/components/CTA.astro` |
-| Footer | `src/components/Footer.astro` |
+9 production-ready sections, each a clean self-contained Astro component:
+
+| Section | File | Description |
+|---|---|---|
+| Navbar | `src/components/Navbar.astro` | Fixed top nav, scroll blur, mobile menu with Escape/scroll-lock |
+| Hero | `src/components/Hero.astro` | Two-column layout with browser mockup and metric callouts |
+| Features | `src/components/Features.astro` | 3-column icon grid with hover animations |
+| How It Works | `src/components/HowItWorks.astro` | Numbered steps with connector line |
+| Pricing | `src/components/Pricing.astro` | Two-tier cards, animated glow on featured, Gumroad-ready |
+| Testimonials | `src/components/Testimonials.astro` | Quote cards with avatar initials and star ratings |
+| FAQ | `src/components/FAQ.astro` | Native `<details>` accordion, two-column sticky layout |
+| CTA | `src/components/CTA.astro` | Full-width closing section with grid overlay |
+| Footer | `src/components/Footer.astro` | 5-column grid with link groups and tech badges |
+
+---
+
+## Design
+
+- **Dark-only** editorial aesthetic — `#0F0F0F` base, `#C8A96E` gold accent
+- **DM Serif Display** for headings, **DM Sans** for body — loaded via Google Fonts
+- All design tokens live in a single `@theme {}` block in `src/styles/global.css`
+- CSS-only scroll-fade animations via `IntersectionObserver`
+- Zero JavaScript UI dependencies
 
 ---
 
 ## Requirements
 
-- **Node.js** 18.17.1 or later ([download](https://nodejs.org))
-- A terminal (macOS Terminal, Windows Terminal, or VS Code's built-in terminal)
-- Basic comfort editing text files
+- **Node.js** 18.17.1 or later — [nodejs.org](https://nodejs.org)
+- npm (bundled with Node)
+- A terminal and a text editor
 
 ---
 
-## Installation
+## Quick start
 
-1. **Unzip** the downloaded file into a folder of your choice.
+```bash
+# 1. Unzip and enter the directory
+cd meridian-theme
 
-2. **Open your terminal** and navigate into that folder:
-   ```bash
-   cd meridian-theme
-   ```
+# 2. Install dependencies
+npm install
 
-3. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+# 3. Start the dev server
+npm run dev
+```
 
-4. **Start the dev server:**
-   ```bash
-   npm run dev
-   ```
-
-5. Open [http://localhost:4321](http://localhost:4321) in your browser. You should see the full landing page.
+Open [http://localhost:4321](http://localhost:4321) in your browser.
 
 ---
 
 ## Customizing colors and fonts
 
-Everything lives in one file: **`src/styles/global.css`**
-
-Open it and find the `@theme` block near the top:
+Everything lives in **`src/styles/global.css`**. Find the `@theme` block:
 
 ```css
 @theme {
-  /* ← Change any of these values */
-  --color-bg:           #0F0F0F;   /* Page background */
+  --color-bg:           #0F0F0F;   /* Page background        */
   --color-surface:      #1A1A1A;   /* Card/panel backgrounds */
-  --color-border:       #2A2A2A;   /* Border lines */
-  --color-text:         #F0EDE8;   /* Primary text */
-  --color-muted:        #888480;   /* Secondary/subdued text */
-  --color-accent:       #C8A96E;   /* Gold — buttons, icons, highlights */
-  --color-accent-hover: #E0C080;   /* Lighter gold on hover */
+  --color-border:       #2A2A2A;   /* Border lines           */
+  --color-text:         #F0EDE8;   /* Primary text           */
+  --color-muted:        #888480;   /* Secondary text         */
+  --color-accent:       #C8A96E;   /* Gold — buttons, icons  */
+  --color-accent-hover: #E0C080;   /* Lighter gold on hover  */
 
-  --font-display: 'DM Serif Display', Georgia, serif;  /* Headings */
-  --font-sans:    'DM Sans', system-ui, sans-serif;     /* Body text */
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-sans:    'DM Sans', system-ui, sans-serif;
 }
 ```
 
-**To change the accent color** (e.g., to a blue): update `--color-accent` and `--color-accent-hover`.  
-You'll also want to update the matching `rgba()` values in the file — search for `200, 169, 110` and replace with your new color's RGB values.
+**To swap the accent color** — update `--color-accent` and `--color-accent-hover`, then find-and-replace the raw RGB values `200, 169, 110` with your color's equivalent (used in `rgba()` calls throughout the file).
 
-**To change fonts**: update `--font-display` and `--font-sans`, then swap the Google Fonts `<link>` in `src/layouts/Layout.astro` with your chosen font URLs.
+**To swap fonts** — update the two `--font-*` variables and replace the Google Fonts `<link>` tags in `src/layouts/Layout.astro`.
 
 ---
 
 ## Swapping your content
 
-Each section is a self-contained Astro component. Here's where to edit what:
+### Text and copy
+Open any component file and edit the HTML directly.
 
-### Headlines and copy
-Open the component file (e.g., `src/components/Hero.astro`) and edit the text directly in the HTML.
-
-### Navigation links
-In `src/components/Navbar.astro`, find the `navLinks` array at the top:
+### Nav links — `Navbar.astro`
 ```ts
 const navLinks = [
   { label: 'Features', href: '#features' },
   { label: 'Pricing',  href: '#pricing'  },
-  // Add or remove items here
+  // add or remove entries
 ];
 ```
 
-### Feature cards
-In `src/components/Features.astro`, edit the `features` array:
+### Feature cards — `Features.astro`
 ```ts
 const features = [
   {
-    icon: `<svg>...</svg>`,   // Replace with your own SVG
+    icon: `<svg>...</svg>`,  // any inline SVG
     title: 'Your Feature',
     description: 'What it does.',
   },
-  // ...
 ];
 ```
 
-### Pricing tiers
-In `src/components/Pricing.astro`, edit the `tiers` array. Update the `href` on each tier to your actual Gumroad product URL.
+### Pricing tiers — `Pricing.astro`
+Edit the `tiers` array and update each `href` to your Gumroad product URL.
 
-### Testimonials
-In `src/components/Testimonials.astro`, edit the `testimonials` array with real customer quotes.
+### Testimonials — `Testimonials.astro`
+Edit the `testimonials` array with real customer quotes.
 
-### FAQ answers
-In `src/components/FAQ.astro`, edit the `faqs` array.
+### FAQ — `FAQ.astro`
+Edit the `faqs` array.
 
-### Footer links
-In `src/components/Footer.astro`, update the `footerLinks` object with your real URLs.
+### Footer links — `Footer.astro`
+Update the `footerLinks` object.
 
-### Site metadata (title, description, OG image)
-Edit `src/layouts/Layout.astro`. The default values are in the `Props` destructuring at the top of the frontmatter. You can also pass custom values per-page via props on the `<Layout>` component.
-
-### OG image
-Replace `public/og-image.png` with a 1200×630px PNG image for social sharing previews.
+### Metadata and OG image
+Edit `src/layouts/Layout.astro` for title, description, and Open Graph tags. Replace `public/og-image.png` with a 1200×630px image.
 
 ---
 
 ## Site URL
 
-Before deploying, update the `site` value in `astro.config.mjs`:
+Before deploying, set your domain in `astro.config.mjs`:
+
 ```js
 export default defineConfig({
-  site: 'https://your-actual-domain.com',  // ← change this
-  // ...
+  site: 'https://your-domain.com',  // ← required for sitemap + canonical URLs
 });
 ```
 
-This is required for the sitemap and canonical URLs to generate correctly.
-
 ---
 
-## Deploying to Vercel
+## Deployment
 
-1. Push your project to a GitHub repository.
-2. Go to [vercel.com](https://vercel.com) and click **Add New Project**.
-3. Import your GitHub repository.
-4. Vercel will auto-detect Astro. Leave the default settings.
-5. Click **Deploy**.
+### Vercel
+1. Push to GitHub
+2. Import at [vercel.com/new](https://vercel.com/new)
+3. Vercel auto-detects Astro — click **Deploy**
 
-Your site will be live in under a minute. Every push to `main` auto-deploys.
+Every push to `main` redeploys automatically.
 
----
-
-## Deploying to Netlify
-
-1. Push your project to a GitHub repository.
-2. Go to [netlify.com](https://www.netlify.com) and click **Add new site → Import an existing project**.
-3. Connect your GitHub repository.
-4. Set the build command to `npm run build` and the publish directory to `dist/`.
-5. Click **Deploy site**.
+### Netlify
+1. Push to GitHub
+2. **Add new site → Import an existing project** at [netlify.com](https://netlify.com)
+3. Build command: `npm run build` · Publish directory: `dist/`
 
 ---
 
@@ -172,18 +170,18 @@ Your site will be live in under a minute. Every push to `main` auto-deploys.
 
 ```
 meridian-theme/
-├── astro.config.mjs        # Astro config (site URL, sitemap integration)
-├── postcss.config.mjs      # TailwindCSS v4 PostCSS plugin config
+├── astro.config.mjs        # Astro config — set your site URL here
+├── postcss.config.mjs      # TailwindCSS v4 via PostCSS
 ├── package.json
 ├── tsconfig.json
 ├── public/
-│   ├── favicon.svg         # Replace with your own
+│   ├── favicon.svg
 │   └── og-image.png        # Replace with your 1200×630 OG image
 └── src/
     ├── layouts/
-    │   └── Layout.astro    # HTML head, meta tags, font imports
+    │   └── Layout.astro    # HTML head, meta, fonts, IntersectionObserver
     ├── pages/
-    │   └── index.astro     # Main landing page (assembles all sections)
+    │   └── index.astro     # Assembles all 9 sections
     ├── components/
     │   ├── Navbar.astro
     │   ├── Hero.astro
@@ -195,37 +193,36 @@ meridian-theme/
     │   ├── CTA.astro
     │   └── Footer.astro
     └── styles/
-        └── global.css      # ← Design tokens + base styles. Edit here first.
+        └── global.css      # Design tokens + base styles — start here
 ```
 
 ---
 
-## TailwindCSS v4 — How It's Wired
+## TailwindCSS v4 setup
 
-This theme uses TailwindCSS v4 via the **PostCSS plugin** (`@tailwindcss/postcss`) rather than the Vite plugin. Both are official Tailwind approaches; PostCSS avoids a version-conflict between `@tailwindcss/vite` and the rolldown version bundled with Astro 6 / Vite 8.
+This theme uses the **PostCSS plugin** (`@tailwindcss/postcss`) instead of the Vite plugin. This avoids a known conflict between `@tailwindcss/vite` and the rolldown version bundled with Astro 6 / Vite 8.
 
-The setup is in `postcss.config.mjs`:
-
+`postcss.config.mjs`:
 ```js
 import tailwindcss from '@tailwindcss/postcss';
 export default { plugins: [tailwindcss()] };
 ```
 
-And the CSS entrypoint is `src/styles/global.css`, which starts with:
+`src/styles/global.css`:
 ```css
 @import "tailwindcss";
-@theme { /* your design tokens */ }
+@theme { /* design tokens */ }
 ```
 
-This is Tailwind v4's CSS-first config model — no `tailwind.config.js` needed.
+No `tailwind.config.js` needed — this is Tailwind v4's CSS-first config model.
 
 ---
 
-## Scripts
+## Commands
 
-| Command | What it does |
+| Command | Action |
 |---|---|
-| `npm run dev` | Start local dev server at `localhost:4321` |
+| `npm run dev` | Start dev server at `localhost:4321` |
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build locally |
 
@@ -233,18 +230,19 @@ This is Tailwind v4's CSS-first config model — no `tailwind.config.js` needed.
 
 ## License
 
-**Starter plan** — Single site license. Personal or solo commercial use on one domain.  
-**Pro plan** — Unlimited site license. Use on as many client or personal projects as you like.
+**Starter — $49** · Single site license. Personal or solo commercial use on one domain. Community support via GitHub Issues.
 
-In both cases: you may not resell or redistribute the theme itself as a product.
+**Pro — $79** · Unlimited site license. Use on as many client or personal projects as you like. Priority email support (1 business day).
+
+In both cases: you may not resell or redistribute the theme itself as a standalone product.
 
 ---
 
 ## Support
 
-- **Starter plan**: Open a GitHub Issue on the theme's repository.
-- **Pro plan**: Email [hello@meridian-theme.com](mailto:hello@meridian-theme.com) for priority support (response within 1 business day).
+- **Starter**: [Open a GitHub Issue](https://github.com/jordandalove/meridian-theme/issues)
+- **Pro**: Email [hello@meridian-theme.com](mailto:hello@meridian-theme.com) — response within 1 business day
 
 ---
 
-*Built with [Astro](https://astro.build) and [TailwindCSS](https://tailwindcss.com).*
+<p align="center">Built with <a href="https://astro.build">Astro</a> and <a href="https://tailwindcss.com">TailwindCSS</a>.</p>
